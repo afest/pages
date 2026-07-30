@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Второй мозг своими руками — методичка</title>
+<style>
+  :root {
+    --bg: #FAF8F5;
+    --surface: #FFFFFF;
+    --code-bg: #F3EFE9;
+    --code-border: #E6E0D7;
+    --ink: #201B17;
+    --muted: #6E655C;
+    --faint: #9A9088;
+    --accent: #E0452A;
+    --accent-ink: #FFFFFF;
+    --accent-soft: #FBEAE6;
+    --hairline: #E8E2D9;
+    --radius: 14px;
+    --maxw: 700px;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15120E;
+      --surface: #1E1A15;
+      --code-bg: #211C16;
+      --code-border: #322B22;
+      --ink: #F1EBE2;
+      --muted: #ADA398;
+      --faint: #7C7367;
+      --accent: #F2694F;
+      --accent-ink: #1A130F;
+      --accent-soft: #2C1D18;
+      --hairline: #2E271F;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #FAF8F5; --surface: #FFFFFF; --code-bg: #F3EFE9; --code-border: #E6E0D7;
+    --ink: #201B17; --muted: #6E655C; --faint: #9A9088; --accent: #E0452A;
+    --accent-ink: #FFFFFF; --accent-soft: #FBEAE6; --hairline: #E8E2D9;
+  }
+  :root[data-theme="dark"] {
+    --bg: #15120E; --surface: #1E1A15; --code-bg: #211C16; --code-border: #322B22;
+    --ink: #F1EBE2; --muted: #ADA398; --faint: #7C7367; --accent: #F2694F;
+    --accent-ink: #1A130F; --accent-soft: #2C1D18; --hairline: #2E271F;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 56px 22px 80px;
+  }
+
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    margin: 0 0 14px;
+  }
+  h1 {
+    font-size: clamp(28px, 6vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    margin: 0 0 20px;
+    text-wrap: balance;
+  }
+  .intro p { color: var(--muted); margin: 0 0 14px; }
+  .intro strong { color: var(--ink); font-weight: 650; }
+
+  .howto {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--accent-soft);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin: 26px 0 8px;
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .howto b { color: var(--ink); font-weight: 650; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: 22px 22px 24px;
+    margin-top: 30px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 4px;
+  }
+  .badge {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  h2 {
+    font-size: 21px;
+    letter-spacing: -0.01em;
+    font-weight: 750;
+    margin: 8px 0 6px;
+  }
+  .lead { color: var(--muted); font-size: 15.5px; margin: 0 0 16px; }
+
+  .copy {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 650;
+    color: var(--accent-ink);
+    background: var(--accent);
+    border: none;
+    border-radius: 9px;
+    padding: 9px 16px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform .08s ease, opacity .15s ease;
+    flex-shrink: 0;
+  }
+  .copy:hover { opacity: .92; }
+  .copy:active { transform: scale(0.97); }
+  .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .copy.ok { background: #2E9E6B; color: #fff; }
+
+  .prompt {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 10px;
+    padding: 16px 16px;
+    max-height: 340px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0 12px;
+  }
+  .dl-btn {
+    display: inline-block;
+    text-decoration: none;
+    font-weight: 650;
+    font-size: 15px;
+    color: var(--accent-ink);
+    background: var(--accent);
+    padding: 11px 20px;
+    border-radius: 10px;
+    transition: opacity .15s ease;
+  }
+  .dl-btn:hover { opacity: .92; }
+  .dl-meta { color: var(--faint); font-size: 13.5px; }
+  .dl-link {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--muted);
+    word-break: break-all;
+    margin: 0;
+  }
+  .dl-link a { color: var(--accent); text-decoration: none; }
+
+  .inside { margin: 14px 0 0; padding-left: 20px; color: var(--muted); font-size: 15.5px; }
+  .inside li { margin-bottom: 8px; }
+  .inside b { color: var(--ink); font-weight: 650; }
+
+  details.full { margin-top: 30px; }
+  details.full > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    font-weight: 650;
+    font-size: 16px;
+  }
+  details.full > summary::-webkit-details-marker { display: none; }
+  details.full > summary::after { content: "▾"; color: var(--accent); font-size: 15px; }
+  details.full[open] > summary::after { content: "▴"; }
+  details.full > summary:hover { border-color: var(--accent); }
+  details.full[open] > summary {
+    border-radius: var(--radius) var(--radius) 0 0;
+    border-bottom: none;
+  }
+  .full-body {
+    border: 1px solid var(--hairline);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 4px 20px 20px;
+    background: var(--surface);
+  }
+  .full-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .full-body .prompt { max-height: 60vh; }
+
+  .tg {
+    margin-top: 40px;
+    padding: 24px 22px;
+    border-radius: var(--radius);
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    text-align: center;
+  }
+  .tg p { color: var(--muted); margin: 0 0 16px; font-size: 15.5px; }
+  .tg-btn {
+    display: inline-block;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent-ink);
+    background: var(--accent);
+    padding: 12px 24px;
+    border-radius: 10px;
+    transition: opacity .15s ease;
+  }
+  .tg-btn:hover { opacity: .92; }
+
+  footer {
+    margin-top: 46px;
+    text-align: center;
+    color: var(--faint);
+    font-size: 13px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Вы написали «каркас»</p>
+  <h1>Держите — методичка «Второй мозг своими руками»</h1>
+
+  <div class="intro">
+    <p>Инструкция о том, как собрать систему, в которой ИИ-агент не забывает вчерашнее, не переспрашивает одно и то же и не принимает решения заново каждую сессию. Подходит любому агенту, который умеет читать файлы в папке — <strong>Claude Code, Codex, Cursor</strong>.</p>
+    <p>Это один markdown-файл на двух читателей. <strong>Человек</strong> читает подряд и понимает, зачем нужен каждый слой. <strong>Агент</strong> берёт из него пронумерованные шаги и разворачивает систему сам. Покупать и устанавливать нечего: всё держится на папках и текстовых файлах.</p>
+  </div>
+
+  <div class="howto">
+    <span>👉</span>
+    <span>Быстрый путь: нажмите <b>«Скопировать»</b>, вставьте промпт в свой чат с агентом — он скачает файл и соберёт каркас прямо в вашей папке. Хотите сначала прочитать сами — файл открывается целиком в конце страницы.</span>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="badge">Промпт 1 · за час</span>
+      <button class="copy" type="button" data-target="#p1">Скопировать</button>
+    </div>
+    <h2>Уровень «минимум»</h2>
+    <p class="lead">Агент скачает методичку и соберёт базу: правила поведения, память и передачу контекста между сессиями. Этого достаточно, чтобы перестать объяснять одно и то же.</p>
+    <pre class="prompt" id="p1">Скачай файл по ссылке
+https://afest.github.io/pages/files/vtoroy-mozg-svoimi-rukami.md
+положи его в эту папку и прочитай целиком.
+
+Дальше — разверни описанную в нём систему в этой папке,
+уровень «минимум» (раздел 3, шаги 1–4).
+
+Условия:
+- Ничего не придумывай сверх файла. Имена папок с цифровыми
+  префиксами не меняй.
+- Пустые папки не создавай — только те, что нужны на выбранном уровне.
+- Перед каждым шагом покажи, что собираешься создать, и жди подтверждения.
+- В шаблонах &lt;в угловых скобках&gt; — задай мне вопросы вместо того,
+  чтобы придумывать содержимое за меня.
+- В конце пройди по критериям «Готово, когда» из каждого шага и скажи,
+  какие выполнены, а какие нет.</pre>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="badge">Промпт 2 · рабочий уровень</span>
+      <button class="copy" type="button" data-target="#p2">Скопировать</button>
+    </div>
+    <h2>Плюс доска задач</h2>
+    <p class="lead">То же самое и сверху — kanban на папках и карта проекта. Имеет смысл, когда проектов больше одного и они тянутся месяцами.</p>
+    <pre class="prompt" id="p2">Скачай файл по ссылке
+https://afest.github.io/pages/files/vtoroy-mozg-svoimi-rukami.md
+положи его в эту папку и прочитай целиком.
+
+Дальше — разверни описанную в нём систему в этой папке,
+уровень «рабочий» (разделы 3 и 5). tasks/ подними в упрощённом
+виде: три папки, без ролей.
+
+Условия:
+- Ничего не придумывай сверх файла. Имена папок с цифровыми
+  префиксами не меняй.
+- Пустые папки не создавай — только те, что нужны на выбранном уровне.
+- Перед каждым шагом покажи, что собираешься создать, и жди подтверждения.
+- В шаблонах &lt;в угловых скобках&gt; — задай мне вопросы вместо того,
+  чтобы придумывать содержимое за меня.
+- В конце пройди по критериям «Готово, когда» из каждого шага и скажи,
+  какие выполнены, а какие нет.</pre>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="badge">Файл</span>
+    </div>
+    <h2>Скачать методичку</h2>
+    <p class="lead">Если у агента нет доступа в интернет — скачайте файл сами и положите в папку проекта, дальше промпт тот же.</p>
+    <div class="dl">
+      <a class="dl-btn" href="../../files/vtoroy-mozg-svoimi-rukami.md" download>Скачать .md</a>
+      <span class="dl-meta">markdown · ~88 КБ</span>
+    </div>
+    <p class="dl-link"><a href="https://afest.github.io/pages/files/vtoroy-mozg-svoimi-rukami.md">afest.github.io/pages/files/vtoroy-mozg-svoimi-rukami.md</a></p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="badge">Что внутри</span>
+    </div>
+    <h2>Десять слоёв и три уровня</h2>
+    <ul class="inside">
+      <li><b>Слои системы</b> — что решает каждый и что ломается, если его пропустить.</li>
+      <li><b>Три уровня внедрения</b> — час, неделя, месяц. Первый работает сам по себе, полную систему разворачивать не обязательно.</li>
+      <li><b>Готовые к копированию блоки</b> — дерево папок, правила поведения, карта проекта, память, передача контекста, формат задачи, план, ретроспектива.</li>
+      <li><b>Таблица-представление в Obsidian</b> поверх тех же файлов: посмотреть глазами, что происходит, без второй копии данных.</li>
+      <li><b>Ритуал «ошибка → правило»</b> — как агент перестаёт наступать на одни и те же грабли.</li>
+      <li><b>Что не брать и почему</b> — пять вещей, которыми обрастать не стоит.</li>
+    </ul>
+  </section>
+
+  <details class="full">
+    <summary><span>Читать целиком на странице</span></summary>
+    <div class="full-body">
+      <div class="full-head">
+        <span class="badge">Методичка</span>
+        <button class="copy" type="button" data-target="#md">Скопировать целиком</button>
+      </div>
+      <pre class="prompt" id="md">Загружаю…</pre>
+    </div>
+  </details>
+
+  <div class="tg">
+    <p>Понравилось? Я дизайнер, который каждый день вайб-кодит — показываю на реальных проектах, где ИИ помогает, а где ломается.</p>
+    <a class="tg-btn" href="https://t.me/Pavel_Yunusov_blog" target="_blank" rel="noopener">Заходите в Telegram →</a>
+  </div>
+
+  <footer>Павел Юнусов · @Pavel_Yunusov_blog</footer>
+</div>
+
+<script>
+  var MD_URL = "../../files/vtoroy-mozg-svoimi-rukami.md";
+  var mdPre = document.getElementById("md");
+
+  fetch(MD_URL)
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (t) { mdPre.textContent = t; })
+    .catch(function () {
+      mdPre.textContent =
+        "Не удалось загрузить текст на странице. Файл целиком — по ссылке выше:\n" +
+        "https://afest.github.io/pages/files/vtoroy-mozg-svoimi-rukami.md";
+    });
+
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", async function () {
+      var text = document.querySelector(btn.dataset.target).textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (err) {}
+        document.body.removeChild(ta);
+      }
+      var original = btn.textContent;
+      btn.textContent = "Скопировано ✓";
+      btn.classList.add("ok");
+      setTimeout(function () {
+        btn.textContent = original;
+        btn.classList.remove("ok");
+      }, 2000);
+    });
+  });
+</script>
