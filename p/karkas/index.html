@@ -163,34 +163,25 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  .dl {
-    display: flex;
-    flex-wrap: wrap;
+  .dl-btn { display: inline-block; text-decoration: none; line-height: 1.36; }
+  .dl-meta { color: var(--faint); font-size: 13.5px; margin: 0; }
+
+  details.peek > summary {
+    cursor: pointer;
+    list-style: none;
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-    margin: 4px 0 12px;
-  }
-  .dl-btn {
-    display: inline-block;
-    text-decoration: none;
+    gap: 7px;
+    font-size: 14.5px;
     font-weight: 650;
-    font-size: 15px;
-    color: var(--accent-ink);
-    background: var(--accent);
-    padding: 11px 20px;
-    border-radius: 10px;
-    transition: opacity .15s ease;
+    color: var(--accent);
+    padding: 2px 0;
   }
-  .dl-btn:hover { opacity: .92; }
-  .dl-meta { color: var(--faint); font-size: 13.5px; }
-  .dl-link {
-    font-family: var(--mono);
-    font-size: 12.5px;
-    color: var(--muted);
-    word-break: break-all;
-    margin: 0;
-  }
-  .dl-link a { color: var(--accent); text-decoration: none; }
+  details.peek > summary::-webkit-details-marker { display: none; }
+  details.peek > summary::after { content: "▾"; font-size: 12px; }
+  details.peek[open] > summary::after { content: "▴"; }
+  details.peek > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  details.peek .prompt { margin-top: 12px; }
 
   .inside { margin: 14px 0 0; padding-left: 20px; color: var(--muted); font-size: 15.5px; }
   .inside li { margin-bottom: 8px; }
@@ -290,6 +281,8 @@
     </div>
     <h2>Уровень «минимум»</h2>
     <p class="lead">Агент скачает методичку и соберёт базу: правила поведения, память и передачу контекста между сессиями. Этого достаточно, чтобы перестать объяснять одно и то же.</p>
+    <details class="peek">
+      <summary>Посмотреть промпт</summary>
     <pre class="prompt" id="p1">Скачай файл по ссылке
 https://afest.github.io/pages/files/vtoroy-mozg-svoimi-rukami.md
 положи его в эту папку и прочитай целиком.
@@ -306,15 +299,18 @@ https://afest.github.io/pages/files/vtoroy-mozg-svoimi-rukami.md
   чтобы придумывать содержимое за меня.
 - В конце пройди по критериям «Готово, когда» из каждого шага и скажи,
   какие выполнены, а какие нет.</pre>
+    </details>
   </section>
 
   <section class="card">
     <div class="card-head">
-      <span class="badge">Промпт 2 · рабочий уровень</span>
+      <span class="badge">Промпт 2 · рабочий</span>
       <button class="copy" type="button" data-target="#p2">Скопировать</button>
     </div>
     <h2>Плюс доска задач</h2>
     <p class="lead">То же самое и сверху — kanban на папках и карта проекта. Имеет смысл, когда проектов больше одного и они тянутся месяцами.</p>
+    <details class="peek">
+      <summary>Посмотреть промпт</summary>
     <pre class="prompt" id="p2">Скачай файл по ссылке
 https://afest.github.io/pages/files/vtoroy-mozg-svoimi-rukami.md
 положи его в эту папку и прочитай целиком.
@@ -332,19 +328,17 @@ https://afest.github.io/pages/files/vtoroy-mozg-svoimi-rukami.md
   чтобы придумывать содержимое за меня.
 - В конце пройди по критериям «Готово, когда» из каждого шага и скажи,
   какие выполнены, а какие нет.</pre>
+    </details>
   </section>
 
   <section class="card">
     <div class="card-head">
       <span class="badge">Файл</span>
+      <a class="copy dl-btn" href="../../files/vtoroy-mozg-svoimi-rukami.md" download>Скачать</a>
     </div>
     <h2>Скачать методичку</h2>
     <p class="lead">Если у агента нет доступа в интернет — скачайте файл сами и положите в папку проекта, дальше промпт тот же.</p>
-    <div class="dl">
-      <a class="dl-btn" href="../../files/vtoroy-mozg-svoimi-rukami.md" download>Скачать .md</a>
-      <span class="dl-meta">markdown · ~88 КБ</span>
-    </div>
-    <p class="dl-link"><a href="https://afest.github.io/pages/files/vtoroy-mozg-svoimi-rukami.md">afest.github.io/pages/files/vtoroy-mozg-svoimi-rukami.md</a></p>
+    <p class="dl-meta">markdown-файл · ~88 КБ</p>
   </section>
 
   <section class="card">
@@ -394,7 +388,7 @@ https://afest.github.io/pages/files/vtoroy-mozg-svoimi-rukami.md
         "https://afest.github.io/pages/files/vtoroy-mozg-svoimi-rukami.md";
     });
 
-  document.querySelectorAll(".copy").forEach(function (btn) {
+  document.querySelectorAll(".copy[data-target]").forEach(function (btn) {
     btn.addEventListener("click", async function () {
       var text = document.querySelector(btn.dataset.target).textContent;
       try {
