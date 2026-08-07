@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как устроен рынок AI-генерации — модели, агрегаторы, платформы</title>
+<meta name="description" content="Разбор с ценами на 6 августа 2026: что делает каждая модель, чем агрегаторы отличаются от готовых платформ, сколько стоит ролик своей сборкой и когда она не нужна.">
+<style>
+  :root {
+    --bg: #FAF8F5;
+    --surface: #FFFFFF;
+    --code-bg: #F3EFE9;
+    --code-border: #E6E0D7;
+    --ink: #201B17;
+    --muted: #6E655C;
+    --faint: #9A9088;
+    --accent: #E0452A;
+    --accent-ink: #FFFFFF;
+    --accent-soft: #FBEAE6;
+    --hairline: #E8E2D9;
+    --radius: 14px;
+    --maxw: 700px;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15120E;
+      --surface: #1E1A15;
+      --code-bg: #211C16;
+      --code-border: #322B22;
+      --ink: #F1EBE2;
+      --muted: #ADA398;
+      --faint: #7C7367;
+      --accent: #F2694F;
+      --accent-ink: #1A130F;
+      --accent-soft: #2C1D18;
+      --hairline: #2E271F;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #FAF8F5; --surface: #FFFFFF; --code-bg: #F3EFE9; --code-border: #E6E0D7;
+    --ink: #201B17; --muted: #6E655C; --faint: #9A9088; --accent: #E0452A;
+    --accent-ink: #FFFFFF; --accent-soft: #FBEAE6; --hairline: #E8E2D9;
+  }
+  :root[data-theme="dark"] {
+    --bg: #15120E; --surface: #1E1A15; --code-bg: #211C16; --code-border: #322B22;
+    --ink: #F1EBE2; --muted: #ADA398; --faint: #7C7367; --accent: #F2694F;
+    --accent-ink: #1A130F; --accent-soft: #2C1D18; --hairline: #2E271F;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 56px 22px 80px; }
+
+  .eyebrow {
+    font-size: 13px; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin: 0 0 14px;
+  }
+  h1 {
+    font-size: clamp(28px, 6vw, 40px); line-height: 1.12; letter-spacing: -0.02em;
+    font-weight: 800; margin: 0 0 20px; text-wrap: balance;
+  }
+  .intro p { color: var(--muted); margin: 0 0 14px; }
+  .intro strong { color: var(--ink); font-weight: 650; }
+
+  h2.sec {
+    font-size: clamp(22px, 4.6vw, 27px); letter-spacing: -0.015em; font-weight: 780;
+    margin: 52px 0 6px; padding-top: 14px; border-top: 1px solid var(--hairline);
+    scroll-margin-top: 18px;
+  }
+  .sec-lead { color: var(--muted); font-size: 15.5px; margin: 0 0 22px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius);
+    padding: 22px 22px 24px; margin-top: 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; margin-bottom: 4px;
+  }
+  .badge {
+    font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--accent);
+  }
+  h3 { font-size: 21px; letter-spacing: -0.01em; font-weight: 750; margin: 8px 0 6px; }
+  .lead { color: var(--muted); font-size: 15.5px; margin: 0 0 14px; }
+  .card p { margin: 0 0 12px; }
+  .card p:last-child { margin-bottom: 0; }
+  .card ul { margin: 12px 0 0; padding-left: 20px; color: var(--muted); font-size: 15.5px; }
+  .card li { margin-bottom: 9px; }
+  .card li:last-child { margin-bottom: 0; }
+  .card b, .card strong { color: var(--ink); font-weight: 650; }
+  a { color: var(--accent); }
+  .src { font-size: 13.5px; color: var(--faint); }
+  .src a { color: var(--faint); text-decoration: underline; text-decoration-color: var(--hairline); }
+  .src a:hover { color: var(--accent); }
+
+  .tw {
+    overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 14px 0 0;
+    border: 1px solid var(--hairline); border-radius: 10px;
+  }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 460px; }
+  th, td { text-align: left; padding: 10px 13px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  th { font-weight: 700; font-size: 13px; letter-spacing: 0.03em; text-transform: uppercase; color: var(--faint); background: var(--code-bg); }
+  tr:last-child td { border-bottom: none; }
+  td.num { font-family: var(--mono); font-size: 13.5px; white-space: nowrap; }
+  tr.mine td { background: var(--accent-soft); }
+  tr.total td { font-weight: 700; }
+
+  .toc { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 26px 0 4px; }
+  .toc a {
+    font-size: 14px; font-weight: 650; text-decoration: none; color: var(--ink);
+    border: 1px solid var(--hairline); border-radius: 999px; padding: 6px 13px;
+    transition: border-color .15s ease, color .15s ease;
+  }
+  .toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+  .fig { margin: 24px 0 0; }
+  .fig svg { width: 100%; height: auto; display: block; }
+  .fig figcaption { color: var(--faint); font-size: 13.5px; line-height: 1.5; margin-top: 10px; }
+  .fig.bars { margin: 18px 0 4px; }
+
+  /* Иллюстрации нарисованы на угольном #15161A. Подложка ровно того же цвета:
+     край кадра пропадает, и в светлой теме плита читается как задуманный объект,
+     а не как чужеродный тёмный прямоугольник посреди кремового листа. */
+  .shot {
+    margin: 28px 0 0; padding: 16px 16px 2px;
+    background: #15161A; border-radius: var(--radius);
+    border: 1px solid rgba(242, 237, 229, 0.09);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.10);
+    overflow: hidden;
+  }
+  .shot img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .shot figcaption {
+    color: #9A948A; font-size: 13.5px; line-height: 1.5; margin: 14px 2px 14px;
+  }
+  .shot--tall img { max-height: 700px; width: auto; }
+  .shot--hero { margin-top: 32px; }
+  .shot--hero img { max-height: 940px; width: auto; }
+  /* На телефоне плита во всю ширину экрана: 9:16 и 16:9 иначе съёживаются
+     до нечитаемого, а подписи внутри кадра пропадают первыми. */
+  @media (max-width: 560px) {
+    .shot {
+      margin-left: -22px; margin-right: -22px; padding: 14px 0 0;
+      border-radius: 0; border-left: 0; border-right: 0;
+    }
+    .shot figcaption { margin-left: 22px; margin-right: 22px; }
+    .shot--tall img, .shot--hero img { max-height: none; }
+  }
+  .s-box { fill: var(--surface); stroke: var(--hairline); stroke-width: 1.5; }
+  .s-f1 { stroke: var(--accent); stroke-width: 2; }
+  .s-t { fill: var(--ink); font: 700 17px var(--sans); }
+  .s-d { fill: var(--muted); font: 400 13.5px var(--sans); }
+  .s-p { fill: var(--accent); font: 700 16px var(--mono); }
+  .s-u { fill: var(--faint); font: 400 12.5px var(--sans); }
+  .b-bar { fill: var(--accent); opacity: .42; }
+  .b-bar.b-hi { opacity: 1; }
+
+  .stack { margin: 22px 0 0; }
+  .floor {
+    display: flex; gap: 14px; align-items: flex-start;
+    border: 1px solid var(--hairline); border-left: 4px solid var(--accent);
+    border-radius: 10px; background: var(--surface); padding: 14px 16px; margin-bottom: 10px;
+  }
+  .floor-n { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent); padding-top: 2px; flex-shrink: 0; }
+  .floor-t { font-weight: 700; margin: 0 0 3px; font-size: 16px; }
+  .floor-d { color: var(--muted); font-size: 14.5px; margin: 0; }
+  .floor.f2 { border-left-color: var(--muted); }
+  .floor.f2 .floor-n { color: var(--muted); }
+  .floor.f3 { border-left-color: var(--faint); }
+  .floor.f3 .floor-n { color: var(--faint); }
+
+  .route {
+    border: 1px solid var(--hairline); border-radius: var(--radius);
+    background: var(--surface); padding: 18px 20px; margin-bottom: 12px;
+  }
+  .route h3 { margin: 0 0 8px; font-size: 18.5px; }
+  .route .go {
+    display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: 0.05em;
+    text-transform: uppercase; color: var(--accent-ink); background: var(--accent);
+    border-radius: 6px; padding: 3px 9px; margin-bottom: 10px;
+  }
+  .route p { margin: 0 0 10px; font-size: 15.5px; color: var(--muted); }
+  .route p:last-child { margin-bottom: 0; }
+  .route b { color: var(--ink); }
+  .route ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted); font-size: 15px; }
+  .route li { margin-bottom: 7px; }
+
+  .note {
+    border-left: 3px solid var(--accent); background: var(--accent-soft);
+    border-radius: 0 10px 10px 0; padding: 14px 18px; margin: 20px 0 0;
+    font-size: 15.5px; color: var(--muted);
+  }
+  .note b { color: var(--ink); font-weight: 650; }
+  .note p { margin: 0 0 10px; }
+  .note p:last-child { margin-bottom: 0; }
+
+  .fine { color: var(--faint); font-size: 14px; line-height: 1.55; }
+  .fine li { margin-bottom: 8px; }
+
+  .tg {
+    margin-top: 46px; padding: 24px 22px; border-radius: var(--radius);
+    border: 1px solid var(--hairline); background: var(--surface); text-align: center;
+  }
+  .tg p { color: var(--muted); margin: 0 0 16px; font-size: 15.5px; }
+  .tg-btn {
+    display: inline-block; text-decoration: none; font-weight: 700; font-size: 15px;
+    color: var(--accent-ink); background: var(--accent); padding: 12px 24px;
+    border-radius: 10px; transition: opacity .15s ease;
+  }
+  .tg-btn:hover { opacity: .92; }
+
+  footer { margin-top: 46px; text-align: center; color: var(--faint); font-size: 13px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Вы написали «завод»</p>
+  <h1>Как устроен рынок AI-генерации</h1>
+
+  <div class="intro">
+    <p>Разбор для тех, кто пришёл по слову из комментариев: какие бывают модели, кто такие агрегаторы и чем они отличаются от готовых платформ. С ценами — сколько стоит ролик, собранный по частям, сколько та же работа стоит на платформе, где я экономлю и где теряю.</p>
+    <p>Цены проверены <strong>6 августа 2026</strong> на официальных страницах сервисов, ссылки стоят у каждой цифры. Рынок меняется каждый месяц — перед оплатой сверяйтесь. Курс пересчёта: 100 ₽ за доллар.</p>
+    <p>Чего здесь нет: моих промптов, конфигов и скриптов. Сборка ещё в работе. Здесь — рамка понимания и цифры, по которым видно, где деньги.</p>
+  </div>
+
+  <nav class="toc" aria-label="Содержание">
+    <a href="#etazhi">Три этажа рынка</a>
+    <a href="#chto-chem">Что чем делается и сколько стоит</a>
+    <a href="#marshrut">Куда идти с вашей задачей</a>
+    <a href="#cifry">Цифры: мой ролик и платформы</a>
+    <a href="#ne-nuzhna">Где я теряю и когда не нужна</a>
+    <a href="#povtorit">Что нужно, чтобы повторить</a>
+  </nav>
+
+  <figure class="shot shot--tall shot--hero">
+    <picture>
+      <source srcset="img/01-tri-etazha-master.webp" type="image/webp">
+      <img src="img/01-tri-etazha-master.jpg" width="787" height="1400" loading="lazy" decoding="async"
+           alt="Диорама из трёх ярусов. Внизу открытые ящики с овощами и табличками Seedance, Kling, ElevenLabs, GPT Image. Посередине палатки с навесами и кассами Kie, fal.ai, Replicate. Сверху магазины с витринами и готовыми блюдами HeyGen, Synthesia, Colossyan. Слева отдельно стоит большой супермаркет с вывесками Higgsfield и syntx. Справа покупатель со стрелками вниз к сырью и вверх к готовому.">
+    </picture>
+    <figcaption>Чем выше этаж, тем сложнее постройка и тем больше работы за вас уже сделали. Супермаркет слева не влезает ни в один ярус — про гибриды ниже.</figcaption>
+  </figure>
+
+  <h2 class="sec" id="etazhi">Три этажа рынка</h2>
+  <p class="sec-lead">Рынок устроен как еда: базар с сырьём, рестораны, где из сырья готовят, и кафе с готовыми блюдами на витрине. Вы платите либо за продукт, либо за удобство, либо за результат.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 300" role="img" aria-label="Схема: три этажа рынка AI-генерации — модели продают секунды и кадры, агрегаторы дают один вход к тем же моделям, платформы продают минуты готового видео">
+      <rect x="8" y="14" width="664" height="78" rx="10" class="s-box s-f3"/>
+      <text x="28" y="44" class="s-t">Готовые платформы</text>
+      <text x="28" y="66" class="s-d">HeyGen · Synthesia · Colossyan · Hedra · Captions</text>
+      <text x="28" y="84" class="s-d">продают результат — аватар говорит ваш текст</text>
+      <text x="652" y="46" class="s-p" text-anchor="end">135–660 ₽</text>
+      <text x="652" y="64" class="s-u" text-anchor="end">за минуту видео</text>
+
+      <rect x="8" y="106" width="664" height="78" rx="10" class="s-box s-f2"/>
+      <text x="28" y="136" class="s-t">Агрегаторы</text>
+      <text x="28" y="158" class="s-d">Kie · fal.ai · Replicate · PiAPI · Segmind</text>
+      <text x="28" y="176" class="s-d">продают доступ к чужим моделям — один ключ, один счёт</text>
+      <text x="652" y="138" class="s-p" text-anchor="end">+0…40 %</text>
+      <text x="652" y="156" class="s-u" text-anchor="end">к цене модели</text>
+
+      <rect x="8" y="198" width="664" height="90" rx="10" class="s-box s-f1"/>
+      <text x="28" y="228" class="s-t">Отдельные модели</text>
+      <text x="28" y="250" class="s-d">картинка · видео · голос · синхрон губ · музыка · апскейл</text>
+      <text x="28" y="268" class="s-d">Seedance · Kling · Veo · GPT Image · ElevenLabs · OmniHuman</text>
+      <text x="652" y="230" class="s-p" text-anchor="end">1,5–40 ₽</text>
+      <text x="652" y="248" class="s-u" text-anchor="end">за кадр и за секунду</text>
+      <text x="652" y="274" class="s-u" text-anchor="end">монтаж — 0 ₽</text>
+    </svg>
+    <figcaption>Один и тот же Seedance или ElevenLabs вы получаете на любом этаже. Меняется единица счёта — и объём работы, которую делаете вы.</figcaption>
+  </figure>
+
+  <div class="note">
+    <p><b>Разница не только в цене, но и в качестве</b> — это я сам понял не сразу. Технически модель одна и та же, 4K и там и там. Но в ресторане стоит повар, который сварил из этих помидоров тысячу супов: у него подобраны параметры, отсеяны плохие режимы, набиты шишки.</p>
+    <p>Одна и та же Seedance у него выдаёт результат с первого раза, а у вас — с пятого. Узнаваемость лица, красота кадра, попадание в замысел — это не свойство модели, а навык. Ему нужно учиться, и это самая недооценённая статья расходов.</p>
+  </div>
+
+  <figure class="shot">
+    <picture>
+      <source srcset="img/05-produkty-te-zhe-povar-raznyy.webp" type="image/webp">
+      <img src="img/05-produkty-te-zhe-povar-raznyy.jpg" width="1400" height="788" loading="lazy" decoding="async"
+           alt="Один ящик оранжевых овощей наверху, от него две стрелки. Слева повар в колпаке за опрятным столом с ножами и книгой рецептов, перед ним идеально собранная тарелка в тёплом свете, подпись «Повар из ресторана». Справа фигура в шапке за столом с черновиками и неудачными попытками, перед ней та же еда, но собранная грубее, рядом оранжевая стрелка вверх, подпись «Я учусь готовить».">
+    </picture>
+    <figcaption>Овощи одинаковые. Разница — в поваре, и это самая недооценённая статья расходов.</figcaption>
+  </figure>
+
+  <div class="stack">
+    <div class="floor">
+      <span class="floor-n">01</span>
+      <div>
+        <p class="floor-t">Отдельные модели — сырьё</p>
+        <p class="floor-d">Платите за кадр, за секунду, за тысячу символов. Подписки и лимитов нет — но и интерфейса нет: только запрос и ответ. Порядок шагов, отбраковку и склейку делаете сами.</p>
+      </div>
+    </div>
+
+    <figure class="shot shot--tall">
+      <picture>
+        <source srcset="img/02-etazh-modeli.webp" type="image/webp">
+        <img src="img/02-etazh-modeli.jpg" width="787" height="1400" loading="lazy" decoding="async"
+             alt="Тот же кадр рынка, подсвечен нижний ярус: четыре открытых ящика с овощами и табличками Seedance, Kling, ElevenLabs, GPT Image под подписью «Рынок моделей». Палатки, магазины и супермаркет притушены и ушли в тёмный фон.">
+      </picture>
+      <figcaption>Один ящик — один продукт. Ни прилавка, ни кассы: только запрос и ответ.</figcaption>
+    </figure>
+
+    <div class="floor f2">
+      <span class="floor-n">02</span>
+      <div>
+        <p class="floor-t">Агрегаторы — один вход к чужим моделям</p>
+        <p class="floor-d">Своих моделей не делают. Дают один счёт вместо семи и один формат запроса на все модели: сменить видеомодель — правка одной строки. В прайсе за кадр надбавка небольшая, по флоу целиком набегает больше. На это они и живут.</p>
+      </div>
+    </div>
+
+    <figure class="shot shot--tall">
+      <picture>
+        <source srcset="img/03-etazh-agregatory.webp" type="image/webp">
+        <img src="img/03-etazh-agregatory.jpg" width="787" height="1400" loading="lazy" decoding="async"
+             alt="Тот же кадр рынка, подсвечен средний ярус: три палатки с полосатыми навесами, кассами и вывесками Kie, fal.ai, Replicate под подписью «Агрегаторы». На каждом прилавке овощи из разных нижних ящиков вперемешку. Остальные этажи притушены.">
+      </picture>
+      <figcaption>На одном прилавке овощи из разных ящиков. Своего товара нет — есть касса и один вход.</figcaption>
+    </figure>
+
+    <div class="floor f3">
+      <span class="floor-n">03</span>
+      <div>
+        <p class="floor-t">Готовые платформы — витрина с блюдами</p>
+        <p class="floor-d">Продают результат: аватар говорит ваш текст, ролик собран, субтитры на месте. Внутри те же модели плюс обвязка. Платите за минуты, обычно подпиской.</p>
+      </div>
+    </div>
+
+    <figure class="shot shot--tall">
+      <picture>
+        <source srcset="img/04-etazh-platformy.webp" type="image/webp">
+        <img src="img/04-etazh-platformy.jpg" width="787" height="1400" loading="lazy" decoding="async"
+             alt="Тот же кадр рынка, подсвечен верхний ярус: три магазина с дверями, навесами и стеклянными витринами под вывесками HeyGen, Synthesia, Colossyan и подписью «Готовые платформы». За стёклами — собранные тарелки с готовой едой. Нижние этажи притушены.">
+      </picture>
+      <figcaption>За витриной готовое блюдо. Внутри те же овощи — их просто уже приготовили.</figcaption>
+    </figure>
+  </div>
+
+  <section class="card">
+    <div class="card-head"><span class="badge">Гибриды</span></div>
+    <h3>Супермаркет с отделом кулинарии</h3>
+    <p class="lead">Часть сервисов не влезает ни в один этаж, и это не придирка к классификации: от того, куда сервис относится, зависит, встроите вы его в свою сборку или нет.</p>
+    <ul>
+      <li><b>ElevenLabs</b> сама делает голосовые модели и сама же продаёт подписку с интерфейсом — одновременно производитель и витрина.</li>
+      <li><b>Higgsfield</b> перепродаёт чужие модели, как агрегатор, но по подписке со сгорающими кредитами, и добавляет собственные модели и готовые студии — как платформа. Программный доступ есть, но каталог в нём заметно уже, чем в вебе.</li>
+      <li><b>syntx.ai</b> держит больше сотни чужих моделей, но отдаёт их только через веб и Telegram-бот: публичного API нет вовсе. Зато в ту же подписку зашиты текстовые модели, и оплата идёт рублями.</li>
+    </ul>
+    <p style="margin-top:14px">Общий признак: <b>полки чужие, касса своя, а в кухню не пускают.</b> Для ручной работы часто удобно, для автоматической сборки — тупик: без API вы не встроите их в свой конвейер, сколько бы моделей ни было в каталоге.</p>
+  </section>
+
+  <figure class="shot shot--tall">
+    <picture>
+      <source srcset="img/04b-gibridy.webp" type="image/webp">
+      <img src="img/04b-gibridy.jpg" width="787" height="1400" loading="lazy" decoding="async"
+           alt="Тот же кадр рынка, подсвечен большой супермаркет слева с вывесками Higgsfield и syntx под подписью «Гибриды». Внизу у него ящики с овощами, выше — витрина с готовыми блюдами, одна касса на всё, сбоку опущенные роль-ставни служебного входа. Три этажа справа притушены.">
+    </picture>
+    <figcaption>И овощи, и готовые блюда под одной кассой. А служебный вход закрыт — попасть внутрь можно только через витрину.</figcaption>
+  </figure>
+
+  <h2 class="sec" id="chto-chem">Что чем делается и сколько стоит</h2>
+  <p class="sec-lead">По каждой функции — работающие варианты с ценой за единицу.</p>
+
+  <section class="card">
+    <div class="card-head"><span class="badge">Картинка</span></div>
+    <h3>От 1,5 до 21 рубля за кадр</h3>
+    <div class="tw">
+      <table>
+        <tr><th>Модель</th><th>Цена</th><th>В рублях</th></tr>
+        <tr><td>FLUX.2 klein</td><td class="num">$0,015</td><td class="num">1,5 ₽</td></tr>
+        <tr><td>Grok Imagine</td><td class="num">$0,02</td><td class="num">2 ₽</td></tr>
+        <tr><td>Ideogram 4.0 Turbo</td><td class="num">$0,03</td><td class="num">3 ₽</td></tr>
+        <tr><td>Recraft V4.1</td><td class="num">$0,035</td><td class="num">3,5 ₽</td></tr>
+        <tr><td>GPT Image 2, 1024², medium</td><td class="num">$0,053</td><td class="num">5,3 ₽</td></tr>
+        <tr><td>Nano Banana 2, 2K</td><td class="num">$0,101</td><td class="num">10 ₽</td></tr>
+        <tr><td>Nano Banana Pro, 1K–2K</td><td class="num">$0,134</td><td class="num">13,4 ₽</td></tr>
+        <tr><td>GPT Image 2, 1024², high</td><td class="num">$0,211</td><td class="num">21 ₽</td></tr>
+      </table>
+    </div>
+    <p class="src" style="margin-top:10px">Проверено 06.08.2026: <a href="https://docs.bfl.ai/quick_start/pricing" target="_blank" rel="noopener">docs.bfl.ai</a> · <a href="https://docs.x.ai/developers/models/grok-imagine-image" target="_blank" rel="noopener">docs.x.ai</a> · <a href="https://ideogram.ai/api-pricing/" target="_blank" rel="noopener">ideogram.ai</a> · <a href="https://www.recraft.ai/pricing?tab=api" target="_blank" rel="noopener">recraft.ai</a> · <a href="https://developers.openai.com/api/docs/guides/image-generation" target="_blank" rel="noopener">developers.openai.com</a> · <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">ai.google.dev</a></p>
+    <p style="margin-top:14px">Разброс в пятнадцать раз. Дорогие модели берут не «красотой», а точностью: держат лицо похожим на референс и правильно пишут текст в кадре. Дешёвые ломаются ровно на этом.</p>
+    <p>Midjourney стоит особняком: API с оплатой за кадр у него нет до сих пор, только подписка $10–120 в месяц (<a href="https://docs.midjourney.com/docs/plans" target="_blank" rel="noopener">docs.midjourney.com</a>). Для автоматической сборки не подходит.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><span class="badge">Видео из картинки</span></div>
+    <h3>Здесь самая дорогая секунда на рынке</h3>
+    <div class="tw">
+      <table>
+        <tr><th>Модель</th><th>Секунда</th><th>В рублях</th></tr>
+        <tr><td>Luma Ray 3.2, 540p</td><td class="num">$0,03</td><td class="num">3 ₽</td></tr>
+        <tr><td>Hailuo 2.3 Standard</td><td class="num">$0,047</td><td class="num">4,7 ₽</td></tr>
+        <tr><td>Veo 3.1 Lite, 720p</td><td class="num">$0,05</td><td class="num">5 ₽</td></tr>
+        <tr><td>Grok Imagine Video</td><td class="num">$0,05</td><td class="num">5 ₽</td></tr>
+        <tr><td>Seedance 2.0 Mini, 480p</td><td class="num">$0,072</td><td class="num">7,2 ₽</td></tr>
+        <tr><td>Kling v3 Standard</td><td class="num">$0,084</td><td class="num">8,4 ₽</td></tr>
+        <tr><td>Wan 2.7 · Sora 2, 720p</td><td class="num">$0,10</td><td class="num">10 ₽</td></tr>
+        <tr><td>Seedance 2.0, 720p</td><td class="num">$0,30</td><td class="num">30 ₽</td></tr>
+        <tr><td>Veo 3.1 Standard, 720p</td><td class="num">$0,40</td><td class="num">40 ₽</td></tr>
+      </table>
+    </div>
+    <p class="src" style="margin-top:10px">Проверено 06.08.2026: <a href="https://lumalabs.ai/api/pricing" target="_blank" rel="noopener">lumalabs.ai</a> · <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">ai.google.dev</a> · <a href="https://docs.x.ai/docs/models" target="_blank" rel="noopener">docs.x.ai</a> · <a href="https://developers.openai.com/api/docs/models/sora-2" target="_blank" rel="noopener">developers.openai.com</a> · <a href="https://fal.ai/models/bytedance/seedance-2.0/image-to-video" target="_blank" rel="noopener">fal.ai</a></p>
+    <p style="margin-top:14px"><b>Топовая динамика — 30–40 ₽ за секунду, дороже любого липсинка.</b> Клип на шесть секунд: 7 ₽ на дешёвой модели против 240 ₽ на Seedance 2.0.</p>
+    <p>Из практики: медленное движение, наезд камеры, живой свет дешёвая модель делает не хуже дорогой. Как только в кадре двигается человек — экономия заканчивается, дешёвая начнёт переделывать лицо.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><span class="badge">Голос</span></div>
+    <h3>10–20 рублей за две минуты речи</h3>
+    <div class="tw">
+      <table>
+        <tr><th>Сервис</th><th>Что стоит</th><th>В рублях</th></tr>
+        <tr><td>ElevenLabs Flash / Turbo</td><td class="num">$0,05 / 1000 симв.</td><td class="num">5 ₽</td></tr>
+        <tr><td>MiniMax speech-2.8-turbo</td><td class="num">$0,06 / 1000 симв.</td><td class="num">6 ₽</td></tr>
+        <tr><td>ElevenLabs Multilingual v2/v3</td><td class="num">$0,10 / 1000 симв.</td><td class="num">10 ₽</td></tr>
+        <tr><td>Cartesia Pro — мгновенный клон</td><td class="num">$5 / мес</td><td class="num">500 ₽</td></tr>
+        <tr><td>ElevenLabs Starter — клон, ~30 мин</td><td class="num">$6 / мес</td><td class="num">600 ₽</td></tr>
+        <tr><td>ElevenLabs Creator — проф. клон, ~121 мин</td><td class="num">$22 / мес</td><td class="num">2 200 ₽</td></tr>
+      </table>
+    </div>
+    <p class="src" style="margin-top:10px">Проверено 06.08.2026: <a href="https://elevenlabs.io/pricing" target="_blank" rel="noopener">elevenlabs.io</a> · <a href="https://platform.minimax.io/docs/guides/pricing-paygo" target="_blank" rel="noopener">platform.minimax.io</a> · <a href="https://cartesia.ai/pricing" target="_blank" rel="noopener">cartesia.ai</a></p>
+    <p style="margin-top:14px">Голос — самая дешёвая часть ролика, экономить на нём бессмысленно. Настоящая цена не в генерации, а в доступе к клонированию: он открывается только подпиской.</p>
+    <p><b>У OpenAI TTS клонирования нет вообще</b> — только фиксированные голоса. Нужен ваш голос — эта модель не подходит ни за какие деньги.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><span class="badge">Синхрон губ</span></div>
+    <h3>Дешевле, чем принято думать</h3>
+    <div class="tw">
+      <table>
+        <tr><th>Модель</th><th>Секунда</th><th>В рублях</th></tr>
+        <tr><td>Sync.so lipsync-2</td><td class="num">$0,04–0,05</td><td class="num">4–5 ₽</td></tr>
+        <tr><td>Kling AI Avatar v2 Standard</td><td class="num">$0,056</td><td class="num">5,6 ₽</td></tr>
+        <tr><td>Sync.so sync-3</td><td class="num">$0,107–0,133</td><td class="num">10,7–13,3 ₽</td></tr>
+        <tr><td>Kling AI Avatar v2 Pro</td><td class="num">$0,115</td><td class="num">11,5 ₽</td></tr>
+        <tr><td>OmniHuman 1.5</td><td class="num">$0,16</td><td class="num">16 ₽</td></tr>
+        <tr><td>InfiniTalk, 720p</td><td class="num">$0,40</td><td class="num">40 ₽</td></tr>
+      </table>
+    </div>
+    <p class="src" style="margin-top:10px">Проверено 06.08.2026: <a href="https://sync.so/docs/product/billing" target="_blank" rel="noopener">sync.so</a> · <a href="https://fal.ai/models/fal-ai/kling-video/ai-avatar/v2/standard" target="_blank" rel="noopener">fal.ai · Kling Avatar</a> · <a href="https://fal.ai/models/fal-ai/bytedance/omnihuman/v1.5" target="_blank" rel="noopener">fal.ai · OmniHuman</a></p>
+    <p style="margin-top:14px">Вопреки расхожему мнению, <b>липсинк не самый дорогой слой</b>: 4–6 ₽ за секунду на нормальной модели — втрое дешевле топовой динамики. Дорогим он становится, когда берёшь модель с лучшей мимикой: OmniHuman стоит уже 16 ₽ за секунду.</p>
+    <div class="note">
+      <p><b>Ключ к бюджету — не экономить на модели, а комбинировать планы.</b> Говорящая голова нужна там, где держит доверие: представиться, сказать главное, дать обещание. Всё остальное — закадровый голос поверх картинок, схем и экранов.</p>
+      <p>В моём ролике на две минуты живого лица 7 секунд из 121, и это сэкономило больше, чем любая замена модели.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><span class="badge">Музыка и апскейл</span></div>
+    <h3>Копейки — и почти всегда достаточно</h3>
+    <div class="tw">
+      <table>
+        <tr><th>Инструмент</th><th>Что стоит</th><th>В рублях</th></tr>
+        <tr><td>Mureka API, песня</td><td class="num">$0,03–0,045</td><td class="num">3–4,5 ₽</td></tr>
+        <tr><td>ElevenLabs Music, минута</td><td class="num">$0,15</td><td class="num">15 ₽</td></tr>
+        <tr><td>Suno Pro</td><td class="num">$8 / мес</td><td class="num">800 ₽</td></tr>
+        <tr><td>Real-ESRGAN v2, прогон</td><td class="num">$0,0009</td><td class="num">0,1 ₽</td></tr>
+        <tr><td>Recraft Crisp Upscale, кадр</td><td class="num">$0,0044</td><td class="num">0,4 ₽</td></tr>
+        <tr><td>Recraft удаление фона, кадр</td><td class="num">$0,011</td><td class="num">1,1 ₽</td></tr>
+        <tr><td>SeedVR2, видео 5 с Full HD</td><td class="num">≈$0,25</td><td class="num">25 ₽</td></tr>
+        <tr><td>Topaz Video AI, программа</td><td class="num">$299 / год</td><td class="num">29 900 ₽</td></tr>
+      </table>
+    </div>
+    <p class="src" style="margin-top:10px">Проверено 06.08.2026: <a href="https://platform.mureka.ai/pricing" target="_blank" rel="noopener">platform.mureka.ai</a> · <a href="https://suno.com/pricing" target="_blank" rel="noopener">suno.com</a> · <a href="https://replicate.com/juergengunz/real-esrgan-v2" target="_blank" rel="noopener">replicate.com</a> · <a href="https://www.recraft.ai/pricing?tab=api" target="_blank" rel="noopener">recraft.ai</a> · <a href="https://fal.ai/models/fal-ai/seedvr/upscale/video" target="_blank" rel="noopener">fal.ai</a> · <a href="https://www.topazlabs.com/pricing" target="_blank" rel="noopener">topazlabs.com</a></p>
+    <p style="margin-top:14px"><b>У Suno до сих пор нет официального API</b> — всё, что предлагает «Suno по API», сторонние обёртки. В автоматическую сборку берите Mureka или ElevenLabs Music. И про лицензию: у Suno коммерческая появляется с Pro, трек с бесплатного плана в монетизируемое видео ставить нельзя.</p>
+  </section>
+
+  <h2 class="sec" id="marshrut">Куда идти с вашей задачей</h2>
+  <p class="sec-lead">Главная часть: приходите с задачей — уходите с ответом.</p>
+
+  <div class="route">
+    <span class="go">Ролик, где вы говорите в камеру</span>
+    <h3>Готовая платформа — если это один-два ролика в месяц</h3>
+    <ul>
+      <li><b>Colossyan Starter</b> — $27, 20 минут видео, личный аватар и клон голоса включены.</li>
+      <li><b>Synthesia Starter</b> — $29 ($18 при годовой), 10 минут, три личных аватара.</li>
+      <li><b>Hedra Basic</b> — $15, клон доступен с младшего плана.</li>
+    </ul>
+    <p class="src" style="margin-top:12px">Проверено 06.08.2026: <a href="https://www.colossyan.com/pricing" target="_blank" rel="noopener">colossyan.com</a> · <a href="https://www.synthesia.io/pricing" target="_blank" rel="noopener">synthesia.io</a> · <a href="https://www.hedra.com/pricing" target="_blank" rel="noopener">hedra.com</a></p>
+  </div>
+
+  <div class="route">
+    <span class="go">Аватары под рекламу и продуктовые ролики</span>
+    <h3>Отдельная категория — UGC и продакт-плейсмент</h3>
+    <p><b>HeyGen</b> — Creator $29 (600 кредитов), Pro $49 (1000), Business $149 (1500). У них честно опубликованы ставки списания, и разброс внутри одного плана огромный: аватар третьего поколения ест 3 кредита за минуту, четвёртого и пятого — 20, перевод видео с синхроном губ — 5. То есть Creator за $29 — это либо 200 минут на старом аватаре по 14,5 ₽ за минуту, либо 30 минут на новом по 97 ₽. Выбор поколения меняет цену в семь раз, и на лендинге этого не видно.</p>
+    <p><b>Creatify</b> — Starter $39 (100 кредитов), Pro $99 (300). Клон себя только на Pro, аватар обучается два рабочих дня. Заточен под рекламные креативы: хуки, вертикальный монтаж, много вариантов на один продукт.</p>
+    <p><b>Argil</b> — «контент каждый день» в UGC-стиле, есть API. Цены назвать не могу: прайс на их странице подгружается скриптом и не читается — смотрите сами.</p>
+    <p>Если задача — гнать рекламные креативы пачками, эти платформы обгоняют и свою сборку, и универсальные аватар-сервисы: внутри готовая продуктовая логика, а не просто модель.</p>
+    <p class="src">Проверено 06.08.2026: <a href="https://www.heygen.com/pricing" target="_blank" rel="noopener">heygen.com</a> · <a href="https://creatify.ai/pricing" target="_blank" rel="noopener">creatify.ai</a></p>
+  </div>
+
+  <div class="route">
+    <span class="go">Голос, песня, картинки, видео</span>
+    <h3>Коротко — цены все в таблицах выше</h3>
+    <ul>
+      <li><b>Только голос</b> → ElevenLabs. MiniMax дешевле, но русская речь у него звучит хуже.</li>
+      <li><b>Песня</b> → Suno руками через веб, Mureka если музыка нужна внутри сборки.</li>
+      <li><b>Картинка с лицом или русским текстом</b> → Nano Banana Pro или GPT Image 2. <b>Фон и абстракция без надписей</b> → Grok Imagine или FLUX.2 klein, в семь-девять раз дешевле.</li>
+      <li><b>Лёгкое движение, наезд камеры</b> → Grok Imagine или Veo 3.1 Lite. <b>Человек в кадре</b> → Kling v3 или Seedance 2.0.</li>
+    </ul>
+    <p style="margin-top:12px">Про кириллицу проверял на своём ролике: вместо пяти русских слов дешёвая модель выдала пять несуществующих, дорогая написала все пять верно с первой попытки.</p>
+    <p>И трезво про обещания рекламы: <b>идентичность человека из кадра в кадр модели держат плохо.</b> Внутри одной генерации — да. Но склейте два клипа, и различия полезут: как два брата — похожи, а не один человек. Лечится не выбором модели, а монтажом: не давайте зрителю сравнивать лицо крупным планом в соседних кадрах, разбавляйте планами со спины, деталями, схемами. Это до сих пор нерешённая задача, а не ваша криворукость.</p>
+  </div>
+
+  <div class="route">
+    <span class="go">Всё это регулярно и потоком</span>
+    <h3>Вот здесь начинается своя сборка</h3>
+    <p>Она имеет смысл, когда сходится хотя бы часть условий:</p>
+    <ul>
+      <li><b>Роликов много.</b> Один собирать самому дороже по времени, чем купить готовый. Десять в месяц — другая математика.</li>
+      <li><b>Нужно ваше лицо и голос</b>, а не аватар из библиотеки.</li>
+      <li><b>Нужен контроль цены.</b> Дорогую модель ставите только туда, где она нужна, остальное гоните на дешёвой. Платформа считает минутами и такой ручки не даёт.</li>
+      <li><b>Нужен ролик, которого платформа не сделает.</b> Мой был не говорящей головой, а монтажом из шестнадцати нарисованных сцен с русскими подписями и цифрами моей сметы на экране.</li>
+    </ul>
+    <p style="margin-top:12px"><b>Доступ ко всему рынку из одного окна.</b> Подключить можно любой API — все, какие есть. Сегодня Seedance, завтра вышла модель лучше, подключили за вечер. Ни одна платформа не даст весь рынок сразу: у неё в каталоге то, о чём она договорилась. Расплата — рецепты придётся узнавать самому и натаскивать своего повара.</p>
+    <p><b>Ролик — только половина работы.</b> Та же сборка пишет описание и хештеги, делает обложку, режет вертикали, накладывает субтитры, ведёт расписание и публикует. Платформа отдаёт файл и на этом заканчивается, а тут автоматизируется весь путь до выхода поста.</p>
+  </div>
+
+  <h2 class="sec" id="cifry">Цифры</h2>
+  <p class="sec-lead">Из построчного лога генераций с фактическими списаниями, а не из плановой сметы.</p>
+
+  <section class="card">
+    <div class="card-head"><span class="badge">Факт</span></div>
+    <h3>Сколько стоил мой ролик</h3>
+    <p class="lead">«Контент-завод», 2 минуты 1 секунда, 16 сцен, ни одного реального скриншота.</p>
+    <figure class="fig bars">
+      <svg viewBox="0 0 660 220" role="img" aria-label="Диаграмма: бюджет ролика 342 рубля — оживление кадров 115 рублей, синхрон губ 81 рубль, голос 76 рублей, рисованные экраны 70 рублей, монтаж 0 рублей">
+        <text x="0" y="16" class="s-d">Оживление, 16 клипов</text>
+        <rect x="0" y="24" width="382" height="20" rx="4" class="b-bar"/>
+        <text x="394" y="39" class="s-p">115 ₽</text>
+
+        <text x="0" y="70" class="s-d">Синхрон губ, 7 секунд</text>
+        <rect x="0" y="78" width="269" height="20" rx="4" class="b-bar b-hi"/>
+        <text x="281" y="93" class="s-p">81 ₽</text>
+
+        <text x="0" y="124" class="s-d">Закадровый голос</text>
+        <rect x="0" y="132" width="252" height="20" rx="4" class="b-bar"/>
+        <text x="264" y="147" class="s-p">76 ₽</text>
+
+        <text x="0" y="178" class="s-d">Рисованные экраны, 23 кадра</text>
+        <rect x="0" y="186" width="233" height="20" rx="4" class="b-bar"/>
+        <text x="245" y="201" class="s-p">70 ₽</text>
+
+        <text x="470" y="93" class="s-u">7 секунд из 121 —</text>
+        <text x="470" y="111" class="s-u">и четверть бюджета</text>
+      </svg>
+      <figcaption>Монтаж, субтитры и обложка — 0 ₽. Итого 342 ₽ за готовый ролик 2:01.</figcaption>
+    </figure>
+    <ul>
+      <li><b>Семь секунд лица съели четверть бюджета</b> — но не потому, что липсинк дорог сам по себе. Просто оживление я гнал на самой дешёвой модели (1,2 ₽ за секунду), а лицо — на топовой (11,5 ₽). Разница в десять раз, отсюда и перекос.</li>
+      <li><b>Переделки — норма, а не авария.</b> В 70 рублях за экраны сидят три версии кадра со сметой, тест «пишет ли дешёвая модель по-русски» и двенадцать неудачных попыток оживления. Текст озвучки переписывался четыре раза.</li>
+      <li><b>Монтаж стоил ноль</b> — и это не хитрость учёта, об этом ниже.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><span class="badge">Монтаж</span></div>
+    <h3>Бесплатный — и вообще можно без денег</h3>
+    <p>Ноль в таблице не хитрость учёта. Сборку, нарезку, субтитры, микс звука и обложку делают <b>ffmpeg</b> (консольная утилита: склеить, обрезать, ускорить, прожечь субтитры) и <b>Remotion</b> (сборка видео кодом: кадр верстается как веб-страница, анимация задаётся параметрами). Оба бесплатны и работают локально.</p>
+    <p>Главное в них не бесплатность, а способ работы: вы не сидите на таймлайне, двигая клипы мышкой. Вы говорите, что хотите получить, монтаж собирает агент, а вы смотрите и говорите, что поправить. Работа остаётся, но меняет профессию — не монтаж, а приёмка.</p>
+    <p>И честный ответ, который редко дают: <b>весь ролик можно собрать бесплатно.</b> Картинки генерятся в подписке ChatGPT, которая у многих уже есть, Nano Banana даёт бесплатные генерации, почти каждый сервис выдаёт приветственные кредиты. Не получится только <b>липсинк</b> — рабочего бесплатного варианта я не нашёл. И платить всё равно придётся руками: каждый кадр вытащить, переименовать, перенести. Именно это я и убирал, когда шёл в API.</p>
+    <p>Так что мои 342 рубля — не цена входа, а <b>цена автоматизации</b>. Причём завышенная: первый ролик в новом формате, половина суммы ушла на пробы и брак. Второй обойдётся дешевле.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><span class="badge">Сравнение</span></div>
+    <h3>Минута говорящей головы: платформа против своей сборки</h3>
+    <p class="lead">Считать надо по одной единице и честно учитывать, сколько роликов вы делаете в месяц: у платформы вы платите за пакет целиком, а не за использованное.</p>
+    <div class="tw">
+      <table>
+        <tr><th>Где</th><th>При полной выборке лимита</th><th>При двух роликах по 2 мин</th></tr>
+        <tr><td>Colossyan Starter, $27 за 20 мин</td><td class="num">135 ₽/мин</td><td class="num">675 ₽/мин</td></tr>
+        <tr><td>Synthesia Starter, $29 за 10 мин</td><td class="num">290 ₽/мин</td><td class="num">725 ₽/мин</td></tr>
+        <tr><td>Captions Basic, $9,99 за 200 с</td><td class="num">300 ₽/мин</td><td class="num">300 ₽/мин</td></tr>
+        <tr><td>Argil Classic</td><td class="num">~470 ₽/мин</td><td class="num">~975 ₽/мин</td></tr>
+        <tr class="mine"><td><b>Своя сборка: Kling Avatar v2 std + голос</b></td><td class="num">250 ₽/мин</td><td class="num">250 ₽/мин</td></tr>
+        <tr><td>Своя сборка: OmniHuman 1.5 + голос</td><td class="num">700 ₽/мин</td><td class="num">700 ₽/мин</td></tr>
+      </table>
+    </div>
+    <div class="note">
+      <p>Первая колонка — витрина, вторая — реальность. Чтобы выбрать 20 минут Colossyan, надо выпускать десять двухминутных роликов в месяц. При обычном ритме в два ролика та же минута стоит уже 675 рублей — <b>втрое дороже своей сборки</b>.</p>
+      <p>Причина простая: <b>у платформы есть минимальный чек, у своей сборки его нет.</b> Сделали одну минуту — заплатили за одну минуту, неиспользованное не сгорает. Это и есть главное экономическое отличие, а вовсе не цена модели.</p>
+    </div>
+  </section>
+
+  <figure class="shot">
+    <picture>
+      <source srcset="img/06-minimalnyy-chek.webp" type="image/webp">
+      <img src="img/06-minimalnyy-chek.jpg" width="1400" height="788" loading="lazy" decoding="async"
+           alt="Слева поднос на двадцать порций, оплаченный целиком: четыре порции оранжевые и съедены, остальные шестнадцать серые и рассыпаются в пыль, подпись «Оплачен пакет». Справа четыре отдельные тарелки, у каждой своя монета, серого остатка нет, подпись «Платишь за сделанное».">
+    </picture>
+    <figcaption>Съедено с обеих сторон одинаково — четыре порции. Слева оплачено двадцать, и шестнадцать сгорели.</figcaption>
+  </figure>
+
+  <section class="card">
+    <div class="card-head"><span class="badge">Поправка</span></div>
+    <h3>Про «наценку вдвое» из ролика</h3>
+    <p>В ролике я сказал, что посредники берут примерно вдвое. По прайсу за единицу это выглядит скромнее — но вывод не переворачивается, а уточняется.</p>
+    <p>Надбавка за кадр небольшая: Nano Banana Pro у агрегатора $0,15 против $0,134 у Google, плюс двенадцать процентов; Seedance 2.0 — от плюс девяти до плюс сорока трёх. Но по всему пайплайну набегает больше, и <b>иначе быть не может: посредник живёт на разнице.</b> Она просто размазана — где-то процент за кадр, где-то сгорающие кредиты, где-то отсутствие дешёвой модели в каталоге, и вы берёте дорогую.</p>
+    <p>Иногда попадаются позиции, где посредник выглядит дешевле вендора. Проверять такие находки надо придирчиво: у меня два подобных случая рассыпались при сверке — в одном сравнивались разные уровни качества, в другом разные конфигурации модели. <b>Правила «посредник бывает дешевле» из них не выводится.</b></p>
+  </section>
+
+  <h2 class="sec" id="ne-nuzhna">Где я теряю и когда своя сборка не нужна</h2>
+  <p class="sec-lead">Прямо и без рекламы.</p>
+
+  <section class="card">
+    <div class="card-head"><span class="badge">Чем плачу за самостоятельность</span></div>
+    <h3>Четыре честных минуса</h3>
+    <ul>
+      <li><b>Качество отдельных блюд у платформы выше.</b> Их липсинк затачивался годами, у них своя постобработка. Моя сборка ловит артефакты, если человек в кадре активно двигается.</li>
+      <li><b>Время.</b> Ролик за 342 рубля делался весь день с переделками. У платформы это двадцать минут.</li>
+      <li><b>Брак — моя ответственность.</b> Двенадцать неудачных оживлений, три версии кадра, четыре версии текста: моя работа, а не саппорт сервиса.</li>
+      <li><b>Ничего не гарантировано.</b> Модель может уехать, подорожать или начать отказывать конкретной картинке без объяснений — так у меня и вышло с двумя кадрами.</li>
+    </ul>
+    <p style="margin-top:16px">Отсюда четыре случая, когда идите на платформу и не морочьтесь: <b>роликов один-два в месяц и это говорящая голова</b>; <b>устраивает аватар из библиотеки</b> — точность «один в один» самая дорогая часть работы, не нужна она вам, не платите; <b>нет готовности разбираться</b> — это не «нажать кнопку», это отладка и документация; <b>нужен результат завтра</b> — первый ролик уйдёт целый день, и большая часть времени не генерация, а обучение.</p>
+    <p><b>Своя сборка нужна, если</b> роликов много, лицо и голос должны быть ваши, ролик сложнее говорящей головы, и вы хотите сами решать, где платить дорого, а где обойтись копейками.</p>
+  </section>
+
+  <h2 class="sec" id="povtorit">Что нужно, чтобы повторить</h2>
+  <p class="sec-lead">Без обещания «соберёте за вечер».</p>
+
+  <section class="card">
+    <div class="card-head"><span class="badge">Шесть вещей</span></div>
+    <h3>Ключ, оплата, правила, смета, брак, терпение</h3>
+    <ul>
+      <li><b>Ключ доступа.</b> Один аккаунт агрегатора закрывает почти всё: видео, картинки, синхрон губ, апскейл. Голос — отдельная подписка, клонирование живёт у ElevenLabs и пары конкурентов. Итого два счёта, а не семь.</li>
+      <li><b>Оплата — и хорошая новость для России.</b> Kie принимает оплату российской картой через СБП, входной барьер снимается совсем. У остальных — Higgsfield, платформы, прямые вендоры — картой российского банка не заплатить, нужна виртуальная карта иностранного банка; она проходит нормально, но это лишний шаг и лишняя комиссия.</li>
+      <li><b>Папка с правилами.</b> Не код, а текст: чем генерим лицо, какие референсы, что уже пробовали и чем кончилось, какие модели на каких кадрах ломались. Без неё каждый следующий ролик начинается с нуля и повторяет оплаченные ошибки. У меня отдельный файл «затыки» появился после того, как я второй раз заплатил за уже решённую задачу.</li>
+      <li><b>Смета до запуска.</b> Сначала считаем, потом генерируем. Каждая генерация — реальные деньги.</li>
+      <li><b>Готовность к браку.</b> Планируйте не итоговую цену, а цену с переделками: по опыту это плюс 50–70 процентов к расчёту.</li>
+      <li><b>Терпение на первый ролик.</b> Уйдёт целый день, и большая часть времени — не генерация, а понимание, какая модель что умеет. Того самого повара, которого нанимают вместе с рестораном, здесь придётся вырастить своего.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><span class="badge">Оговорки</span></div>
+    <h3>Что здесь может устареть</h3>
+    <ul class="fine">
+      <li>Цены — на 6 августа 2026, с официальных страниц. Через месяц часть устареет, ссылки ведут туда, где я их проверял.</li>
+      <li>Цены моего ролика — из лога с фактическими списаниями. Оценки «на платформе вышло бы столько» — расчёт по открытым тарифам, а не оплаченный опыт.</li>
+      <li>Часть сервисов не отдаёт цену без входа в аккаунт: у Volcengine липсинк продаётся по заявке, у D-ID, AKool, Arcads и Vidnoz прайс считается скриптом на странице. Цифры из чужих обзоров вместо них не подставлял.</li>
+      <li>Что умерло за последние месяцы: Veo 2 и Veo 3 отключены Google 30 июня 2026, PiAPI убрал доступ к Midjourney целиком.</li>
+    </ul>
+  </section>
+
+  <div class="tg">
+    <p>Я дизайнер, который каждый день вайб-кодит. Показываю на реальных проектах, где ИИ помогает, а где ломается — с цифрами и без волшебных кнопок.</p>
+    <a class="tg-btn" href="https://t.me/Pavel_Yunusov_blog" target="_blank" rel="noopener">Заходите в Telegram →</a>
+  </div>
+
+  <footer>Павел Юнусов · @Pavel_Yunusov_blog · цены проверены 06.08.2026</footer>
+</div>
