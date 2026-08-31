@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поддержать разработку SayType</title>
+<style>
+  :root {
+    --bg: #FAF8F5;
+    --surface: #FFFFFF;
+    --ink: #201B17;
+    --muted: #6E655C;
+    --faint: #9A9088;
+    --accent: #E0452A;
+    --accent-ink: #FFFFFF;
+    --accent-soft: #FBEAE6;
+    --hairline: #E8E2D9;
+    --radius: 14px;
+    --maxw: 700px;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15120E;
+      --surface: #1E1A15;
+      --ink: #F1EBE2;
+      --muted: #ADA398;
+      --faint: #7C7367;
+      --accent: #F2694F;
+      --accent-ink: #1A130F;
+      --accent-soft: #2C1D18;
+      --hairline: #2E271F;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #FAF8F5; --surface: #FFFFFF; --ink: #201B17; --muted: #6E655C;
+    --faint: #9A9088; --accent: #E0452A; --accent-ink: #FFFFFF;
+    --accent-soft: #FBEAE6; --hairline: #E8E2D9;
+  }
+  :root[data-theme="dark"] {
+    --bg: #15120E; --surface: #1E1A15; --ink: #F1EBE2; --muted: #ADA398;
+    --faint: #7C7367; --accent: #F2694F; --accent-ink: #1A130F;
+    --accent-soft: #2C1D18; --hairline: #2E271F;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 56px 22px 80px; }
+
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    margin: 0 0 14px;
+  }
+  h1 {
+    font-size: clamp(28px, 6vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    margin: 0 0 20px;
+    text-wrap: balance;
+  }
+  .intro p { color: var(--muted); margin: 0 0 14px; }
+  .intro strong { color: var(--ink); font-weight: 650; }
+
+  .note {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--accent-soft);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin: 26px 0 8px;
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .note b { color: var(--ink); font-weight: 650; }
+
+  .way {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: 20px 22px 22px;
+    margin-top: 18px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .way-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  h2 { font-size: 20px; letter-spacing: -0.01em; font-weight: 750; margin: 0 0 6px; }
+  .way p { color: var(--muted); font-size: 15.5px; margin: 0; }
+  .pay {
+    display: inline-block;
+    text-decoration: none;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent-ink);
+    background: var(--accent);
+    padding: 11px 22px;
+    border: none;
+    border-radius: 10px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: opacity .15s ease, transform .08s ease;
+    flex-shrink: 0;
+  }
+  .pay:hover { opacity: .92; }
+  .pay:active { transform: scale(0.98); }
+  .pay:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .tg {
+    margin-top: 40px;
+    padding: 24px 22px;
+    border-radius: var(--radius);
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    text-align: center;
+  }
+  .tg p { color: var(--muted); margin: 0 0 16px; font-size: 15.5px; }
+  .tg-btn {
+    display: inline-block;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent-ink);
+    background: var(--accent);
+    padding: 12px 24px;
+    border-radius: 10px;
+    transition: opacity .15s ease;
+  }
+  .tg-btn:hover { opacity: .92; }
+
+  footer { margin-top: 46px; text-align: center; color: var(--faint); font-size: 13px; }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">SayType</p>
+  <h1>Поддержать разработку</h1>
+
+  <div class="intro">
+    <p>SayType — диктовка и запись созвонов с распознаванием речи <strong>прямо на вашем компьютере</strong>: аудио никуда не уходит, подписки нет, рекламы нет.</p>
+    <p>Программа останется бесплатной со всеми функциями. Донат ничего не открывает и ни к чему не обязывает — это просто способ сказать спасибо, если инструмент экономит вам время.</p>
+  </div>
+
+  <div class="note">
+    <span>💡</span>
+    <span>Любая сумма — это <b>подарок автору</b>, а не покупка. Взамен ничего не выдаётся: ни ранний доступ, ни приоритетная поддержка.</span>
+  </div>
+
+  <!-- TODO T-354: CloudTips и DonationAlerts (карта другой страны) не подключены —
+       секции с ними убраны по правилу «без ссылки не оставлять». Пока работает
+       только СБП по номеру телефона (Т-Банк, Альфа-Банк, Сбер — один номер,
+       банк-отправитель выбирает получателя сам). Страница открывается на
+       десктопе (SayType — десктопное приложение), а перевод человек делает в
+       банковском приложении на телефоне — поэтому не deep-link кнопка (она бы
+       не сработала в браузере на компьютере), а номер для копирования. -->
+
+  <section class="way">
+    <div class="way-head">
+      <div>
+        <h2>Переводом по номеру телефона</h2>
+        <p>Система быстрых платежей (СБП) — без комиссии, из любого банка. Получатель: Т-Банк, Альфа-Банк или Сбер, на выбор в приложении вашего банка.</p>
+      </div>
+      <button class="pay" type="button" onclick="navigator.clipboard.writeText('+79505419221').then(()=>{this.textContent='Скопировано ✓';setTimeout(()=>{this.textContent='Скопировать номер';},1800);})">Скопировать номер</button>
+    </div>
+    <p style="margin-top:14px;font-size:20px;font-weight:700;letter-spacing:0.01em;">+7&nbsp;950&nbsp;541&nbsp;92&nbsp;21</p>
+    <p style="margin-top:4px;font-size:14.5px;color:var(--faint);">Откройте приложение своего банка на телефоне → «Перевод по номеру телефона» → вставьте номер.</p>
+  </section>
+
+  <div class="tg">
+    <p>Я делаю SayType один, в свободное время, и рассказываю о разработке в Telegram — там же выходят новые версии.</p>
+    <a class="tg-btn" href="https://t.me/Pavel_Yunusov_blog" target="_blank" rel="noopener">Заходите в Telegram →</a>
+  </div>
+
+  <footer>
+    Исходный код и релизы —
+    <a href="https://github.com/afest/saytype" target="_blank" rel="noopener">github.com/afest/saytype</a>
+  </footer>
+</div>
+</html>
