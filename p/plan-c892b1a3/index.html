@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>План работ ассистента</title>
+<style>
+  /* Иерархия: 36 — заголовок страницы, 28 — раздел, 22 — блок (календарь, задачи, здоровье), 16 — текст и названия, 13 — подписи.
+     Начертания: 600 — все заголовки и названия, 400 — текст. */
+  :root {
+    --bg: #FFFFFF; --panel: #FFFFFF; --card: #FFFFFF; --ink: #1B1A16; --muted: #5F5C55; --line: #DEDBD2; --track: #E8E6E0;
+    --soft: #F6F5F2; --sel: #F0EFEB; --track-sel: #DDDAD2;
+    --base: #2F6B4F; --base-soft: #E6F0EA; --shared: #3F4360; --shared-soft: #ECEDF3;
+    --cal: #2C6E9B; --task: #A35A17; --health: #A33A55; --ok: #2F6B4F;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161614; --panel: #1E1D1A; --card: #222120; --ink: #EDEBE4; --muted: #ABA79D; --line: #3A3833; --track: #2E2D29;
+      --soft: #282724; --sel: #34322E; --track-sel: #4A4843; --base: #6FBF95; --base-soft: #1F3329; --shared: #B4B8D6; --shared-soft: #2A2B38;
+      --cal: #7DB3D8; --task: #E0A066; --health: #E08AA0; --ok: #6FBF95;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161614; --panel: #1E1D1A; --card: #222120; --ink: #EDEBE4; --muted: #ABA79D; --line: #3A3833; --track: #2E2D29;
+    --soft: #282724; --sel: #34322E; --track-sel: #4A4843; --base: #6FBF95; --base-soft: #1F3329; --shared: #B4B8D6; --shared-soft: #2A2B38;
+    --cal: #7DB3D8; --task: #E0A066; --health: #E08AA0; --ok: #6FBF95;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, "Segoe UI", Inter, Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  b { font-weight: 600; }
+  .small { font-size: 13px; line-height: 1.45; }
+  .muted { color: var(--muted); }
+  .app { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 100vh; }
+
+  /* ---------- боковая колонка ---------- */
+  aside { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line); box-shadow: 2px 0 12px rgba(0,0,0,.04); padding: 22px 20px; }
+  .eyebrow { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
+  .side-title { font-size: 22px; font-weight: 600; line-height: 1.2; margin: 0 0 14px; }
+  .nav { display: grid; gap: 10px; }
+  .nav button { font: inherit; font-weight: 600; text-align: left; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; cursor: pointer; transition: background .15s; }
+  .nav button:hover { background: var(--soft); }
+  .nav button[aria-selected="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  .sep { border: 0; border-top: 1px solid var(--line); margin: 72px 0 64px; }
+  .hint { margin: 0 0 12px; }
+  .mods { display: grid; gap: 4px; }
+  .mod { font: inherit; text-align: left; display: grid; grid-template-columns: 30px 1fr auto; column-gap: 4px; align-items: baseline;
+         background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 4px 10px 5px; cursor: pointer; transition: opacity .15s, background .15s, box-shadow .15s; }
+  .mod:hover { background: var(--soft); }
+  .mod .k { font-size: 13px; font-weight: 600; color: var(--shared); }
+  .mod .nm { font-weight: 600; }
+  .mod .sh { grid-column: 2 / 4; font-size: 13px; color: var(--muted); line-height: 1.3; }
+  .seed { color: var(--ok); font-weight: 600; }
+
+  /* ---------- основная часть ---------- */
+  main { min-width: 0; padding: 48px 44px 96px; }
+  .page { max-width: none; }
+  .sum, .scale, .cards, .why, .basis, .tracks, .stages, .base { max-width: 1200px; }
+  .page[hidden] { display: none; }
+  h1 { font-size: 36px; font-weight: 600; line-height: 1.2; margin: 0 0 48px; letter-spacing: -.015em; max-width: 900px; }
+  h2 { font-size: 28px; font-weight: 600; line-height: 1.25; margin: 104px 0 18px; letter-spacing: -.01em; }
+  h2.first { margin-top: 0; }
+  p { margin: 0 0 12px; }
+  .lead { max-width: 780px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; max-width: 820px; }
+  .box.accent { border-left: 5px solid var(--shared); }
+  .box p:last-child { margin: 0; }
+
+  .basis { columns: 2; column-gap: 32px; padding: 0; margin: 14px 0 0; list-style: none; }
+  .basis li { break-inside: avoid; margin: 0 0 8px; padding-left: 24px; position: relative; }
+  .basis li::before { content: "✓"; position: absolute; left: 0; color: var(--ok); font-weight: 600; }
+
+  .sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px; }
+  .blk { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 16px; padding: 18px 20px 20px; }
+  .blk .name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--c); font-size: 22px; font-weight: 600; line-height: 1.25; }
+  .blk .dur { font-size: 28px; font-weight: 600; line-height: 1.15; margin: 16px 0 6px; }
+  .st { font-size: 13px; font-weight: 600; padding: 1px 9px; border-radius: 999px; white-space: nowrap; }
+  .st.firm { background: var(--ok); color: var(--card); }
+  .st.pre { border: 1px dashed var(--muted); color: var(--muted); }
+
+  /* общая шкала */
+  .scale { margin: 28px 0 8px; max-width: 1120px; }
+  .scale-labels { display: flex; margin-bottom: 8px; }
+  .scale-labels span { font-size: 13px; font-weight: 600; color: var(--c); padding-right: 6px; }
+  .scale-bar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; background: var(--track); }
+  .scale-bar i { display: block; height: 100%; background: var(--c); }
+  .scale-bar i.buf { background: repeating-linear-gradient(135deg, var(--c) 0 6px, transparent 6px 11px); opacity: .55; }
+  .scale-ticks { position: relative; height: 34px; margin-top: 6px; }
+  .scale-ticks span { position: absolute; top: 0; transform: translateX(-50%); font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .scale-ticks span.m { top: 16px; color: var(--ink); font-weight: 600; }
+  .scale-ticks span:first-child { transform: none; }
+  .scale-key { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; color: var(--muted); }
+  .scale-key i { display: inline-block; width: 22px; height: 10px; border-radius: 3px; background: var(--muted); vertical-align: 0; margin-right: 6px; }
+  .scale-key i.buf { background: repeating-linear-gradient(135deg, var(--muted) 0 4px, transparent 4px 7px); opacity: .7; }
+
+  /* план по дням */
+  .phase-block { margin-top: 72px; }
+  .phase-block:first-of-type { margin-top: 40px; }
+  .phase { position: sticky; top: var(--top-h, 0px); z-index: 4; display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+           margin: 0 -44px 20px; padding: 18px 44px 14px; background: var(--bg); border-top: 3px solid var(--c); border-bottom: 1px solid var(--line);
+           color: var(--c); font-size: 22px; font-weight: 600; line-height: 1.25; }
+  .phase .pd { font-size: 16px; font-weight: 400; color: var(--muted); }
+  .cards { display: grid; gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; transition: opacity .15s, background .15s, box-shadow .15s; cursor: default; }
+  .row { padding: 16px 20px 18px; }
+  .row .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .row .par { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 8px; }
+  .row .days { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .bar { position: relative; height: 8px; background: var(--track); border-radius: 4px; margin: 12px 0 2px; }
+  .bar i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--c); }
+  .ticks { position: relative; height: 20px; margin-bottom: 8px; }
+  .ticks span { position: absolute; top: 0; font-size: 13px; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
+  /* деления полосы каждые 5 рабочих дней */
+  .bar { background-image: repeating-linear-gradient(to right, transparent 0, transparent calc(500% / 33 - 1px), rgba(0,0,0,.22) calc(500% / 33 - 1px), rgba(0,0,0,.22) calc(500% / 33)); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; }
+  .lbl { display: block; font-size: 13px; color: var(--muted); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tag { font-size: 13px; line-height: 1.5; padding: 0 9px; border-radius: 999px; white-space: nowrap; color: var(--shared); background: var(--card); border: 1px solid var(--shared); }
+  .tag.new { background: var(--shared); color: var(--card); border-color: var(--shared); }
+  .tag.grow { border-style: dashed; }
+  .none { font-size: 13px; color: var(--muted); font-style: italic; }
+  .sidecard { border-style: dashed; }
+
+  .why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .why div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .why b { display: block; font-size: 22px; line-height: 1.25; margin-bottom: 10px; }
+  .why a { color: var(--cal); }
+  .foot { margin-top: 56px; color: var(--muted); max-width: 820px; }
+
+  /* архитектура */
+  .base { background: var(--base-soft); border: 1px solid var(--line); border-left: 6px solid var(--base); border-radius: 16px; padding: 16px 22px; }
+  .base .k { color: var(--base); font-weight: 600; }
+  .base ul { display: flex; flex-wrap: wrap; gap: 6px 28px; list-style: none; padding: 0; margin: 8px 0 0; }
+  .base li::before { content: "✓ "; color: var(--base); font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--muted); margin: 0 0 20px; }
+  .legend > span { display: inline-flex; align-items: center; gap: 8px; }
+  .tracks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+  .track { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 16px; padding: 18px 16px; }
+  .track h3 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.25; color: var(--c); }
+  .track .tz { font-size: 13px; color: var(--muted); margin: 2px 0 16px; }
+  .group { font-size: 13px; color: var(--muted); margin: 16px 10px 6px; }
+  .tz + .group { margin-top: 4px; }
+  .step { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 12px 10px; margin-bottom: 8px; border-color: transparent; }
+  .step .num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; border: 1.5px solid var(--c); color: var(--c); background: var(--card); }
+  .step.done .num { background: var(--c); color: var(--card); }
+  .step p { margin: 4px 0 0; color: var(--muted); }
+  .stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .stage { padding: 14px 16px 16px; border-left: 5px solid var(--c); }
+  .stage .s { font-size: 13px; color: var(--muted); }
+  .stage b { display: block; margin: 2px 0 6px; }
+  .stage p { margin: 0; }
+  .stage .get { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+  /* ---------- подсветка: рамка и лёгкий серый фон, метки не меняются ---------- */
+  .is-src { background: var(--sel) !important; box-shadow: 0 0 0 2px var(--ink); border-color: transparent !important; }
+  .is-rel { box-shadow: 0 0 0 1.5px var(--muted); }
+  .is-dim { opacity: .4; }
+  .is-src .bar { background-color: var(--track-sel); }
+
+  /* ---------- узкие экраны и телефон ---------- */
+  @media (max-width: 1180px) {
+    .tracks, .why { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 860px) {
+    .app { display: block; }
+    aside { height: auto; position: sticky; top: 0; z-index: 10; padding: 10px 16px 8px; border-right: 0; border-bottom: 1px solid var(--line); box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+    .eyebrow, .side-title, .sep, .hint, .mod .sh { display: none; }
+    .nav { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .nav button { padding: 8px 10px; text-align: center; }
+    .mods { display: flex; overflow-x: auto; gap: 6px; margin: 8px -16px 0; padding: 0 16px 2px; }
+    .mod { flex: 0 0 auto; grid-template-columns: auto auto auto; padding: 6px 10px; }
+    main { padding: 28px 16px 72px; }
+    h1 { font-size: 28px; margin-bottom: 32px; }
+    h2 { font-size: 24px; margin-top: 72px; }
+    .phase { margin: 0 -16px 16px; padding: 14px 16px 10px; font-size: 20px; }
+    .sum, .cols { grid-template-columns: 1fr; }
+    .basis { columns: 1; }
+    .scale-labels { display: grid; gap: 2px; }
+    .scale-labels span { width: auto !important; }
+    .scale-ticks span:not(.m):not(:first-child):not(:last-child) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="eyebrow">Ассистент Игоря · 14.10.2026</div>
+    <div class="side-title">Меню</div>
+    <nav class="nav" role="tablist" aria-label="Разделы">
+      <button role="tab" data-tab="plan" aria-selected="true">План работ</button>
+      <button role="tab" data-tab="arch" aria-selected="false">Архитектура модулей</button>
+    </nav>
+    <hr class="sep">
+    <div class="side-title">Общие модули</div>
+    <p class="hint small muted">Строим один раз для всех направлений. Наведите или нажмите — увидите, где модуль нужен. <span class="seed">✓</span> — уже есть в календаре.</p>
+    <div class="mods">
+<button class="mod" data-m="m1" title="Все записи и история действий, резервные копии. В календаре — журнал изменений"><span class="k">М1</span><span class="nm">База</span><span class="seed" title="уже заложен в календаре">✓</span><span class="sh">записи, история, копии</span></button>
+<button class="mod" data-m="m2" title="Кто есть кто и что видит. В календаре — вы и ассистент"><span class="k">М2</span><span class="nm">Люди и права</span><span class="seed" title="уже заложен в календаре">✓</span><span class="sh">кто есть кто и что видит</span></button>
+<button class="mod" data-m="m3" title="Сотрудники не дотягиваются до личного: отдельный бот"><span class="k">М3</span><span class="nm">Изоляция</span><span class="sh">сотрудники отдельно от личного</span></button>
+<button class="mod" data-m="m4" title="Напоминания и отчёты по расписанию. В календаре — таймер напоминаний"><span class="k">М4</span><span class="nm">Планировщик</span><span class="seed" title="уже заложен в календаре">✓</span><span class="sh">напоминания и отчёты</span></button>
+<button class="mod" data-m="m5" title="Приём файлов, распознавание моделью, подтверждение человеком"><span class="k">М5</span><span class="nm">Файлы и проверка ИИ</span><span class="sh">приём и распознавание файлов</span></button>
+<button class="mod" data-m="m6" title="Защищённый экран со списками, фильтрами и графиками"><span class="k">М6</span><span class="nm">Панель</span><span class="sh">экран со списками и графиками</span></button>
+<button class="mod" data-m="m7" title="Как ассистент говорит с вами и людьми. В календаре — Telegram и голос"><span class="k">М7</span><span class="nm">Каналы</span><span class="seed" title="уже заложен в календаре">✓</span><span class="sh">Telegram, WhatsApp и другие</span></button>
+<button class="mod" data-m="m8" title="Ваши настройки, которые применяет код, а не модель. В календаре — часы и промежутки"><span class="k">М8</span><span class="nm">Правила</span><span class="seed" title="уже заложен в календаре">✓</span><span class="sh">часы, сроки, пороги</span></button>
+<button class="mod" data-m="m9" title="Внешние сервисы с данными. В календаре — Google"><span class="k">М9</span><span class="nm">Подключения</span><span class="seed" title="уже заложен в календаре">✓</span><span class="sh">Google, Zoom, Битрикс, Oura</span></button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ===================== ПЛАН РАБОТ ===================== -->
+    <div class="page" id="plan">
+      <h1>Календарь, задачи, здоровье: что, когда и что нужно от вас</h1>
+
+      <h2 class="first">На чём основана оценка</h2>
+      <p class="lead">Опираюсь на календарь, это единственный реальный замер. 13.10 он собран за один рабочий день: сборка шла в десять потоков параллельно и заняла около 6 часов, остальное — разбор ТЗ, созвон и переписка. Довести его до готовности (перенос к вам, проверка, правки) — ещё 2–3 дня. Отсюда: день сборки ≈ 3–4 дня до результата, которым вы пользуетесь.</p>
+      <ul class="basis">
+<li>Отдельный сервер с нуля, работает при выключенном компьютере</li>
+<li>Гермес на сервере: бот в Telegram, группа с темами, голосовые</li>
+<li>Модуль календаря: окна, пересечения, перенос, отмена, история</li>
+<li>Тестовый Google с двумя календарями и выдуманной неделей</li>
+<li>Напоминания по виду встречи, «Увидел», время выезда</li>
+<li>Справка перед встречей, итоги после, освободившееся время</li>
+<li>Роль ассистента, недельный обзор, карточка дня</li>
+      </ul>
+
+      <h2>Сроки</h2>
+      <div class="box accent">
+        <p><b>Это грубая оценка.</b> Точное время на такую работу не назовёт никто. Тестирование и правки заложены, сверху — запас +50 % на согласования и уточнения.</p>
+        <p>Все сроки в рабочих днях, с понедельника по пятницу, от получения доступов. День — полный рабочий день, а не только время, пока ИИ пишет код.</p>
+        <p>Новые ТЗ и изменения в оценку не входят: их разбор — отдельные дни.</p>
+      </div>
+
+      <div class="sum" style="margin-top:20px">
+        <div class="blk" style="--c: var(--cal)"><div class="name">Календарь <span class="st firm">оценка увереннее</span></div><div class="small muted">ТЗ №1</div><div class="dur">к 5–8-му дню</div><div class="small muted">чистая работа 3–5 дней, с запасом 5–8</div></div>
+        <div class="blk" style="--c: var(--task)"><div class="name">Задачи сотрудникам <span class="st firm">оценка увереннее</span></div><div class="small muted">ТЗ №2</div><div class="dur">к 17–23-му дню</div><div class="small muted">чистая работа 8–10 дней, с запасом 12–15</div></div>
+        <div class="blk" style="--c: var(--health)"><div class="name">Здоровье <span class="st pre">предварительно</span></div><div class="small muted">ТЗ №3</div><div class="dur">к 38–50-му дню</div><div class="small muted">чистая работа 14–18 дней, с запасом 21–27. Уточню после задач</div></div>
+      </div>
+
+      <div class="scale" aria-label="Шкала сроков">
+        <div class="scale-labels">
+          <span style="--c: var(--cal); width:16%">Календарь — до 8-го дня</span>
+          <span style="--c: var(--task); width:30%">Задачи — до 23-го дня</span>
+          <span style="--c: var(--health); width:54%">Здоровье — до 50-го дня</span>
+        </div>
+        <div class="scale-bar">
+          <i style="--c: var(--cal); width:10%"></i><i class="buf" style="--c: var(--cal); width:6%"></i>
+          <i style="--c: var(--task); width:20%"></i><i class="buf" style="--c: var(--task); width:10%"></i>
+          <i style="--c: var(--health); width:36%"></i><i class="buf" style="--c: var(--health); width:18%"></i>
+        </div>
+        <div class="scale-ticks">
+          <span style="left:0">старт</span><span style="left:20%">2 нед.</span><span style="left:40%">4 нед.</span><span style="left:60%">6 нед.</span><span style="left:80%">8 нед.</span><span style="left:100%; transform:translateX(-100%)">10 нед.</span>
+          <span class="m" style="left:44%">≈ 1 месяц</span><span class="m" style="left:86%">≈ 2 месяца</span>
+        </div>
+        <div class="scale-key"><span><i></i>работа</span><span><i class="buf"></i>запас +50 %</span><span>шкала по верхней границе; неделя — 5 рабочих дней</span></div>
+      </div>
+
+      <p style="margin-top:20px"><b>Итого около двух месяцев</b> — 38–50 рабочих дней с запасом, 8–10 недель. Календарь и задачи — около месяца. Блоки идут друг за другом, WhatsApp подключается сбоку.</p>
+      <p class="lead muted">Запас +50 % — на согласования и уточнения. Мы работаем вместе два с половиной рабочих дня: первый ушёл на аналитику и проектирование, второй — частично тоже на них, потом сборка, созвон и согласование, сегодня снова аналитика и оценка новых ТЗ. Это тоже работа: ТЗ нельзя взять и сразу начать реализовывать, сначала нужно выбрать подход, при котором выполнится больше всего пунктов. Этапа, когда проверяете вы, ещё не было: в плане на ваши проверки заложены дни из расчёта, что вы проверяете сразу. Если проверки и доступы затянутся, план сдвинется.</p>
+
+      <h2>План по дням</h2>
+      <p class="lead muted">Порядок работ в днях чистой работы, без запаса. Ближайшая неделя подробно, дальше — отрезками внутри блоков. В конце каждой недели присылаю уточнённый план следующей. Полоса в каждом шаге показывает его место на всём пути из 33 дней чистой работы. Неделя на шкале — 5 рабочих дней, с понедельника по пятницу.</p>
+<section class="phase-block" style="--c: var(--cal)"><div class="phase"><span>Календарь</span><span class="pd">дни 1–5</span></div><div class="cards">
+<article class="card row" style="--c: var(--cal)" data-uses="m9 m2"><div class="head"><b>Перенос к вам</b><span class="days">день 1</span></div><div class="bar"><i style="left:0.00%;width:3.03%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>Переношу ассистента на ваш сервер и ваш Google, проверяю, что всё работает как на тестовом</div><div><span class="lbl">Нужно от вас</span>Доступы: сервер, Google, ChatGPT, распознавание голоса</div></div><div class="tags"><span class="tag" data-m="m9">Подключения</span><span class="tag" data-m="m2">Люди и права</span></div></article>
+<article class="card row" style="--c: var(--cal)" data-uses=""><div class="head"><b>Проверка по вашему чек-листу</b><span class="days">дни 2–3</span></div><div class="bar"><i style="left:3.03%;width:6.06%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>Вы проверяете по пунктам ТЗ, я правлю в тот же день</div><div><span class="lbl">Нужно от вас</span>Проверки списком или голосом</div></div><div class="tags"><span class="none">проверка, без новых модулей</span></div></article>
+<article class="card row" style="--c: var(--cal)" data-uses="m9 m7"><div class="head"><b>Оставшиеся пункты календаря</b><span class="days">дни 4–5</span></div><div class="bar"><i style="left:9.09%;width:6.06%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>Те, что подтвердите: Zoom и Телемост, кнопки под встречами, Битрикс, время в дороге</div><div><span class="lbl">Нужно от вас</span>Решение по четырём пунктам</div></div><div class="tags"><span class="tag" data-m="m9">Подключения</span><span class="tag" data-m="m7">Каналы</span></div></article>
+</div></section>
+<section class="phase-block" style="--c: var(--task)"><div class="phase"><span>Задачи сотрудникам</span><span class="pd">дни 6–15</span></div><div class="cards">
+<article class="card row" style="--c: var(--task)" data-uses="m1 m2 m3"><div class="head"><b>Карточки</b><span class="days">день 6</span></div><div class="bar"><i style="left:15.15%;width:3.03%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>Карточки сотрудников и задач, этапы, история; отдельный бот для сотрудников</div><div><span class="lbl">Нужно от вас</span>2–3 сотрудника для пилота</div></div><div class="tags"><span class="tag" data-m="m1">База</span><span class="tag" data-m="m2">Люди и права</span><span class="tag" data-m="m3">Изоляция</span></div></article>
+<article class="card row" style="--c: var(--task)" data-uses="m4 m8 m7"><div class="head"><b>Постановка и контроль</b><span class="days">дни 7–8</span></div><div class="bar"><i style="left:18.18%;width:6.06%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>Задача голосом с уточнениями, карточка сотруднику, подтверждение; напоминания, просрочки, отчёты утром и вечером. Дальше задачи работают в Telegram</div><div><span class="lbl">Нужно от вас</span>Сотрудники нажали «Старт» в боте</div></div><div class="tags"><span class="tag" data-m="m4">Планировщик</span><span class="tag" data-m="m8">Правила</span><span class="tag" data-m="m7">Каналы</span></div></article>
+<article class="card row" style="--c: var(--task)" data-uses="m5"><div class="head"><b>Проверка результата</b><span class="days">дни 9–10</span></div><div class="bar"><i style="left:24.24%;width:6.06%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>Приём файлов, проверка ИИ, доработки, ваше решение, помощь сотруднику</div><div><span class="lbl">Нужно от вас</span>—</div></div><div class="tags"><span class="tag" data-m="m5">Файлы и проверка ИИ</span></div></article>
+<article class="card row" style="--c: var(--task)" data-uses="m6 m8"><div class="head"><b>Дашборд</b><span class="days">дни 11–13</span></div><div class="bar"><i style="left:30.30%;width:9.09%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>Показатели по команде и каждому сотруднику, панель, правила подсчёта</div><div><span class="lbl">Нужно от вас</span>—</div></div><div class="tags"><span class="tag" data-m="m6">Панель</span><span class="tag" data-m="m8">Правила</span></div></article>
+<article class="card row" style="--c: var(--task)" data-uses=""><div class="head"><b>Общая проверка задач</b><span class="days">дни 14–15</span></div><div class="bar"><i style="left:39.39%;width:6.06%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>27 сценариев из вашей таблицы, правки</div><div><span class="lbl">Нужно от вас</span>Ваши проверки</div></div><div class="tags"><span class="none">проверка, без новых модулей</span></div></article>
+<article class="card row sidecard" style="--c: var(--task)" data-uses="m7"><div class="head"><b>WhatsApp — сбоку</b><span class="days">1–2 дня, в любой момент после 8-го дня</span></div><div class="cols"><div><span class="lbl">Что делаю</span>Сотрудники получают и сдают задачи в WhatsApp</div><div><span class="lbl">Нужно от вас</span>Служебный номер и аккаунт Meta Business</div></div><div class="tags"><span class="tag" data-m="m7">Каналы</span></div></article>
+</div></section>
+<section class="phase-block" style="--c: var(--health)"><div class="phase"><span>Здоровье</span><span class="pd">дни 16–33</span></div><div class="cards">
+<article class="card row" style="--c: var(--health)" data-uses="m8"><div class="head"><b>Правила и границы</b><span class="days">дни 16–17</span></div><div class="bar"><i style="left:45.45%;width:6.06%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>Показатели, график обследований, тревожные сигналы — с источником у каждого правила. Черновик уходит врачу</div><div><span class="lbl">Нужно от вас</span>Врач, который утвердит пороги</div></div><div class="tags"><span class="tag" data-m="m8">Правила</span></div></article>
+<article class="card row" style="--c: var(--health)" data-uses="m1 m2 m3"><div class="head"><b>Защищённая основа</b><span class="days">дни 18–19</span></div><div class="bar"><i style="left:51.52%;width:6.06%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>Шифрование, роли владельца, врача и поддержки, журнал действий, копии</div><div><span class="lbl">Нужно от вас</span>—</div></div><div class="tags"><span class="tag" data-m="m1">База</span><span class="tag" data-m="m2">Люди и права</span><span class="tag" data-m="m3">Изоляция</span></div></article>
+<article class="card row" style="--c: var(--health)" data-uses="m5"><div class="head"><b>Анализы</b><span class="days">дни 20–23</span></div><div class="bar"><i style="left:57.58%;width:12.12%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>Бланки PDF и фото на четырёх языках, история за годы, честное сравнение разных лабораторий, графики</div><div><span class="lbl">Нужно от вас</span>—</div></div><div class="tags"><span class="tag" data-m="m5">Файлы и проверка ИИ</span></div></article>
+<article class="card row" style="--c: var(--health)" data-uses="m9"><div class="head"><b>Oura и Apple Watch<span class="par">параллельно с анализами</span></b><span class="days">дни 20–23</span></div><div class="bar"><i style="left:57.58%;width:12.12%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>Ежедневная загрузка кольца и часов, без дублей и смешивания источников</div><div><span class="lbl">Нужно от вас</span>Подписка Oura, приложение-мост на iPhone</div></div><div class="tags"><span class="tag" data-m="m9">Подключения</span></div></article>
+<article class="card row" style="--c: var(--health)" data-uses="m6 m4"><div class="head"><b>Панель и график обследований</b><span class="days">дни 24–26</span></div><div class="bar"><i style="left:69.70%;width:9.09%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>Главный экран, разделы органов, замеры тела, медицинский паспорт, напоминания о чекапах</div><div><span class="lbl">Нужно от вас</span>—</div></div><div class="tags"><span class="tag" data-m="m6">Панель</span><span class="tag" data-m="m4">Планировщик</span></div></article>
+<article class="card row" style="--c: var(--health)" data-uses="m1 m7"><div class="head"><b>Дневник и лекарства<span class="par">параллельно с панелью</span></b><span class="days">дни 24–26</span></div><div class="bar"><i style="left:69.70%;width:9.09%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>Жалобы голосом, лекарства и добавки, сон, питание, тренировки, эксперименты</div><div><span class="lbl">Нужно от вас</span>—</div></div><div class="tags"><span class="tag" data-m="m1">База</span><span class="tag" data-m="m7">Каналы</span></div></article>
+<article class="card row" style="--c: var(--health)" data-uses="m8 m4"><div class="head"><b>Тревожные сигналы</b><span class="days">дни 27–28</span></div><div class="bar"><i style="left:78.79%;width:6.06%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>Опасные сигналы отдельными правилами, работают даже без ИИ</div><div><span class="lbl">Нужно от вас</span>Пороги, утверждённые врачом</div></div><div class="tags"><span class="tag" data-m="m8">Правила</span><span class="tag" data-m="m4">Планировщик</span></div></article>
+<article class="card row" style="--c: var(--health)" data-uses=""><div class="head"><b>Проверка и передача</b><span class="days">дни 29–33</span></div><div class="bar"><i style="left:84.85%;width:15.15%"></i></div><div class="ticks"><span style="left:7.58%">1 нед.</span><span style="left:22.73%">2 нед.</span><span style="left:37.88%">3 нед.</span><span style="left:53.03%">4 нед.</span><span style="left:68.18%">5 нед.</span><span style="left:83.33%">6 нед.</span><span style="left:95.45%">7 нед.</span></div><div class="cols"><div><span class="lbl">Что делаю</span>30 сценариев на выдуманных данных, правки, инструкции. Реальные данные загружаете вы</div><div><span class="lbl">Нужно от вас</span>Ваши проверки</div></div><div class="tags"><span class="none">проверка, без новых модулей</span></div></article>
+</div></section>
+
+      <h2>Почему такой срок</h2>
+      <div class="why">
+        <div><b>Это три продукта, а не один бот</b>Около 85 страниц ТЗ, в таблицах больше 500 строк требований, правил и проверок. Сверить срок можно по примерам рядом или запросив расчёт по этим ТЗ у студии. Моё предположение: у студии выйдет примерно вдвое дольше и в 2–3 раза дороже.</div>
+        <div><b>Ориентиры рынка по здоровью</b>Как похожее оценивают сами разработчики: приложение с данными Apple Health и других носимых устройств — $45–90 тыс. и 10–16 недель (<a href="https://cloudhousetechnologies.com/blog/mobile-app-development-cost-fitness-apps-2026" target="_blank" rel="noopener">Cloudhouse, 2026</a>); платформа среднего уровня с носимыми и ИИ — $100–250 тыс. и 4–6 месяцев (<a href="https://www.tactionsoft.com/blog/fitness-app-development-cost/" target="_blank" rel="noopener">Taction, 2025</a>). И то и другое без загрузки анализов и медицинских правил из вашего ТЗ.</div>
+        <div><b>Это одна система</b>Ускорить можно, если блоки делают разные люди. Но календарь, задачи и здоровье стоят на общих модулях, и в конце систему кто-то должен собрать воедино: один специалист или команда, которая с самого начала работает слаженно.</div>
+      </div>
+      <p class="foot">Сроки сдвигаются, если задерживаются доступы, ответы на вопросы или проверки. План обновляется в конце каждой недели по этой же ссылке.</p>
+    </div>
+
+    <!-- ===================== АРХИТЕКТУРА ===================== -->
+    <div class="page" id="arch" hidden>
+      <h1>Из чего собирается ассистент и в каком порядке</h1>
+      <p class="lead">Три направления — календарь, задачи, здоровье — стоят на одном фундаменте и на общих модулях (список слева). Модуль строим один раз: первое направление его закладывает, следующие берут готовым или усиливают. Внутри направления шаги идут по очереди, каждый опирается на предыдущий.</p>
+
+      <div class="base" style="margin-top:20px">
+        <div class="k">Фундамент · собран на тестовом сервере вместе с календарём</div>
+        <ul><li>Сервер — работает при выключенном компьютере</li><li>Гермес и бот в Telegram</li><li>Модель — мозг ассистента</li><li>Распознавание голосовых</li></ul>
+      </div>
+
+      <h2>По направлениям</h2>
+      <p class="lead muted">Наведите или нажмите на шаг — подсветятся его модули и связанные шаги в других направлениях.</p>
+      <div class="legend"><span><span class="tag new">модуль</span> появляется на этом шаге</span><span><span class="tag grow">модуль</span> усиливается</span><span><span class="tag">модуль</span> берётся готовым</span></div>
+      <div class="tracks">
+<section class="track" style="--c: var(--cal)"><h3>Календарь</h3><div class="tz">ТЗ №1</div>
+<div class="group">Фундамент календаря — готов</div>
+<div class="card step done" data-uses="m7 m9 m8"><span class="num">✓</span><div><b>Встречи голосом</b><p>Создание, перенос и отмена в Google Календаре без пересечений, свободные окна по вашим рабочим часам и промежуткам, ссылка Meet участникам.</p><div class="tags"><span class="tag new" data-m="m7">Каналы: Telegram и голос</span><span class="tag new" data-m="m9">Подключения: Google</span><span class="tag new" data-m="m8">Правила: часы и промежутки</span></div></div></div>
+<div class="card step done" data-uses="m4"><span class="num">✓</span><div><b>Напоминания и планы дня</b><p>Вечером план на завтра, утром коротко, напоминания по виду встречи.</p><div class="tags"><span class="tag new" data-m="m4">Планировщик</span></div></div></div>
+<div class="card step done" data-uses="m2"><span class="num">✓</span><div><b>Ассистент с правами</b><p>Живой ассистент ставит встречи в свободные окна, важное подтверждаете вы.</p><div class="tags"><span class="tag new" data-m="m2">Люди и права</span></div></div></div>
+<div class="card step done" data-uses="m1"><span class="num">✓</span><div><b>История изменений</b><p>Кто, когда и что добавил, перенёс или отменил.</p><div class="tags"><span class="tag new" data-m="m1">База</span></div></div></div>
+<div class="group">Дальше</div>
+<div class="card step" data-uses="m9 m2"><span class="num">2</span><div><b>Перенос и проверка</b><p>Всё, что выше, переезжает на ваш сервер: подключаем ваш Google, доступ получает ваш ассистент. Проверка по вашему чек-листу.</p><div class="tags"><span class="tag grow" data-m="m9">Подключения: ваш Google</span><span class="tag grow" data-m="m2">Люди и права: ваш ассистент</span></div></div></div>
+<div class="card step" data-uses="m9 m7"><span class="num">3</span><div><b>Четыре оставшихся пункта</b><p>Битрикс, Zoom и Телемост, время в дороге по картам, постоянные кнопки под встречами.</p><div class="tags"><span class="tag grow" data-m="m9">Подключения: Битрикс, Zoom, карты</span><span class="tag grow" data-m="m7">Каналы: кнопки</span></div></div></div>
+</section>
+<section class="track" style="--c: var(--task)"><h3>Задачи сотрудникам</h3><div class="tz">ТЗ №2</div>
+<div class="card step" data-uses="m1 m2 m3"><span class="num">1</span><div><b>Карточки</b><p>Сотрудники, задачи, этапы, история.</p><div class="tags"><span class="tag grow" data-m="m1">База</span><span class="tag grow" data-m="m2">Люди и права</span><span class="tag new" data-m="m3">Изоляция</span></div></div></div>
+<div class="card step" data-uses="m1 m2 m7"><span class="num">2</span><div><b>Постановка</b><p>Голосом, короткие уточнения, карточка сотруднику, подтверждение.</p><div class="tags"><span class="tag" data-m="m1">База</span><span class="tag" data-m="m2">Люди и права</span><span class="tag" data-m="m7">Каналы</span></div></div></div>
+<div class="card step" data-uses="m4 m8"><span class="num">3</span><div><b>Контроль</b><p>Напоминания по срочности задачи, просрочки, отчёты утром и вечером. С этого шага задачи работают в Telegram.</p><div class="tags"><span class="tag grow" data-m="m4">Планировщик</span><span class="tag grow" data-m="m8">Правила: напоминания по срочности</span></div></div></div>
+<div class="card step" data-uses="m5"><span class="num">4</span><div><b>Результат</b><p>Приём файлов, проверка ИИ, доработки, ваше решение, помощь сотруднику.</p><div class="tags"><span class="tag new" data-m="m5">Файлы и проверка ИИ</span></div></div></div>
+<div class="card step" data-uses="m6 m8"><span class="num">5</span><div><b>Дашборд</b><p>Показатели по команде и каждому сотруднику, точные правила подсчёта.</p><div class="tags"><span class="tag new" data-m="m6">Панель</span><span class="tag grow" data-m="m8">Правила подсчёта</span></div></div></div>
+<div class="card step" data-uses="m7"><span class="num">6</span><div><b>Каналы (WhatsApp)</b><p>Сотрудники получают и сдают задачи в WhatsApp. Подключаем сбоку, остальное его не ждёт.</p><div class="tags"><span class="tag grow" data-m="m7">Каналы</span></div></div></div>
+</section>
+<section class="track" style="--c: var(--health)"><h3>Здоровье</h3><div class="tz">ТЗ №3</div>
+<div class="card step" data-uses="m8"><span class="num">1</span><div><b>Правила и границы</b><p>Медицинские источники, уровни тревог, что ИИ запрещено. Пороги утверждает врач, у каждого правила — источник и версия.</p><div class="tags"><span class="tag grow" data-m="m8">Правила: медицинские пороги</span></div></div></div>
+<div class="card step" data-uses="m1 m2 m3"><span class="num">2</span><div><b>Защищённая основа</b><p>Шифрование, роли владельца, врача и поддержки, журнал всех действий.</p><div class="tags"><span class="tag grow" data-m="m1">База</span><span class="tag grow" data-m="m2">Люди и права</span><span class="tag grow" data-m="m3">Изоляция</span></div></div></div>
+<div class="card step" data-uses="m5"><span class="num">3</span><div><b>Анализы</b><p>Бланки PDF и фото на четырёх языках, история за годы, честное сравнение разных лабораторий.</p><div class="tags"><span class="tag" data-m="m5">Файлы и проверка ИИ</span></div></div></div>
+<div class="card step" data-uses="m9"><span class="num">4</span><div><b>Oura и Apple Watch</b><p>Ежедневная загрузка. Для часов нужно приложение на iPhone.</p><div class="tags"><span class="tag grow" data-m="m9">Подключения: Oura, Apple</span></div></div></div>
+<div class="card step" data-uses="m6 m4"><span class="num">5</span><div><b>Панель и график обследований</b><p>Главный экран, разделы органов, замеры тела, напоминания о чекапах.</p><div class="tags"><span class="tag" data-m="m6">Панель</span><span class="tag" data-m="m4">Планировщик</span></div></div></div>
+<div class="card step" data-uses="m1 m7"><span class="num">6</span><div><b>Дневник и воздействия</b><p>Жалобы голосом, лекарства, добавки, сон, питание, тренировки.</p><div class="tags"><span class="tag" data-m="m1">База</span><span class="tag" data-m="m7">Каналы</span></div></div></div>
+<div class="card step" data-uses="m8 m4"><span class="num">7</span><div><b>Тревоги и передача</b><p>Опасные сигналы отдельными правилами, без участия ИИ. Проверка на вымышленных данных и передача вам.</p><div class="tags"><span class="tag" data-m="m8">Правила</span><span class="tag" data-m="m4">Планировщик</span></div></div></div>
+</section>
+      </div>
+
+      <h2>Предлагаемая поэтапность</h2>
+      <p class="lead muted">Этапы идут друг за другом, после каждого у вас появляется то, чем можно пользоваться. Это тот же план, что в разделе «План работ», только по модулям. Дни у этапов — чистая работа, без запаса +50 %.</p>
+      <div class="stages">
+<div class="card stage" style="--c: var(--cal)" data-uses="m1 m2 m4 m7 m8 m9"><div class="s">Этап 0 · дни 1–5</div><b>Календарь у вас</b><p>Перенос и проверка по чек-листу.</p><div class="get">Рабочий календарь</div><div class="tags"><span class="tag new" data-m="m1">База</span><span class="tag new" data-m="m2">Люди и права</span><span class="tag new" data-m="m4">Планировщик</span><span class="tag new" data-m="m7">Каналы</span><span class="tag new" data-m="m8">Правила</span><span class="tag new" data-m="m9">Подключения</span></div></div>
+<div class="card stage" style="--c: var(--task)" data-uses="m1 m2 m3"><div class="s">Этап 1 · день 6</div><b>Карточки задач</b><p>Сотрудники, задачи, этапы.</p><div class="get">Реестр сотрудников и задач</div><div class="tags"><span class="tag grow" data-m="m1">База</span><span class="tag grow" data-m="m2">Люди и права</span><span class="tag new" data-m="m3">Изоляция</span></div></div>
+<div class="card stage" style="--c: var(--task)" data-uses="m4 m8 m7"><div class="s">Этап 2 · дни 7–8</div><b>Постановка и контроль</b><p>Голос, уточнения, напоминания, отчёты.</p><div class="get">Задачи голосом с контролем сроков</div><div class="tags"><span class="tag grow" data-m="m4">Планировщик</span><span class="tag grow" data-m="m8">Правила</span><span class="tag" data-m="m7">Каналы</span></div></div>
+<div class="card stage" style="--c: var(--task)" data-uses="m5"><div class="s">Этап 3 · дни 9–10</div><b>Проверка результата</b><p>Файлы, проверка ИИ, доработки, помощь.</p><div class="get">Слабая работа возвращается до вас</div><div class="tags"><span class="tag new" data-m="m5">Файлы и проверка ИИ</span></div></div>
+<div class="card stage" style="--c: var(--task)" data-uses="m6 m8"><div class="s">Этап 4 · дни 11–15</div><b>Дашборд задач</b><p>Панель и правила подсчёта, общая проверка.</p><div class="get">Кто перегружен и кто задерживает</div><div class="tags"><span class="tag new" data-m="m6">Панель</span><span class="tag grow" data-m="m8">Правила</span></div></div>
+<div class="card stage" style="--c: var(--health)" data-uses="m8 m1 m2 m3"><div class="s">Этап 5 · дни 16–19</div><b>Основа здоровья</b><p>Правила с врачом, шифрование, роли.</p><div class="get">Подготовка: снаружи пока не видно</div><div class="tags"><span class="tag grow" data-m="m8">Правила</span><span class="tag grow" data-m="m1">База</span><span class="tag grow" data-m="m2">Люди и права</span><span class="tag grow" data-m="m3">Изоляция</span></div></div>
+<div class="card stage" style="--c: var(--health)" data-uses="m5 m9"><div class="s">Этап 6 · дни 20–23</div><b>Данные здоровья</b><p>Анализы, Oura, Apple Watch.</p><div class="get">История анализов и носимых устройств</div><div class="tags"><span class="tag" data-m="m5">Файлы и проверка ИИ</span><span class="tag grow" data-m="m9">Подключения</span></div></div>
+<div class="card stage" style="--c: var(--health)" data-uses="m6 m4 m1"><div class="s">Этап 7 · дни 24–26</div><b>Панель и дневник</b><p>Главный экран, график обследований, жалобы и воздействия.</p><div class="get">Что делать сейчас и что не пропустить</div><div class="tags"><span class="tag" data-m="m6">Панель</span><span class="tag" data-m="m4">Планировщик</span><span class="tag" data-m="m1">База</span></div></div>
+<div class="card stage" style="--c: var(--health)" data-uses="m8 m4"><div class="s">Этап 8 · дни 27–33</div><b>Тревоги и передача</b><p>Опасные сигналы, проверка, передача.</p><div class="get">Система у вас, данные загружаете вы</div><div class="tags"><span class="tag" data-m="m8">Правила</span><span class="tag" data-m="m4">Планировщик</span></div></div>
+        <div class="card stage sidecard" style="--c: var(--task)" data-uses="m7"><div class="s">Сбоку · после этапа 2</div><b>Каналы (WhatsApp)</b><p>Сотрудники получают и сдают задачи в WhatsApp.</p><div class="tags"><span class="tag grow" data-m="m7">Каналы</span></div></div>
+      </div>
+      <p class="foot">Порядок направлений — ваше решение: если здоровье важнее задач, оно пойдёт первым и само построит недостающие модули, а задачи потом возьмут их готовыми. Порядок шагов внутри направления менять нельзя: каждый опирается на предыдущий.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  var mods = Array.prototype.slice.call(document.querySelectorAll('.mod'));
+  var aside = document.querySelector('aside');
+  var current = 'plan', pinned = null, preview = null;
+
+  function page() { return document.getElementById(current); }
+  function cards() { return Array.prototype.slice.call(page().querySelectorAll('.card')); }
+  function uses(el) { return (el.getAttribute('data-uses') || '').split(' ').filter(Boolean); }
+  function overlap(a, b) { return a.some(function (x) { return b.indexOf(x) !== -1; }); }
+  function setTop() { document.documentElement.style.setProperty('--top-h', (window.innerWidth <= 860 ? aside.offsetHeight : 0) + 'px'); }
+  setTop(); window.addEventListener('resize', setTop);
+  function topOffset() {
+    var off = window.innerWidth <= 860 ? aside.offsetHeight : 0;
+    var ph = page().querySelector('.phase');
+    return off + (ph ? ph.offsetHeight : 0);
+  }
+
+  function clear() {
+    document.querySelectorAll('.is-src, .is-rel, .is-dim').forEach(function (n) { n.classList.remove('is-src', 'is-rel', 'is-dim'); });
+  }
+  function render() {
+    clear();
+    var s = pinned || preview;
+    if (!s) return;
+    if (s.t === 'm') {
+      mods.forEach(function (m) { m.classList.add(m.getAttribute('data-m') === s.k ? 'is-src' : 'is-dim'); });
+      cards().forEach(function (c) { c.classList.add(uses(c).indexOf(s.k) !== -1 ? 'is-src' : 'is-dim'); });
+    } else {
+      var list = uses(s.el);
+      mods.forEach(function (m) { m.classList.add(list.indexOf(m.getAttribute('data-m')) !== -1 ? 'is-src' : 'is-dim'); });
+      cards().forEach(function (c) {
+        if (c === s.el) c.classList.add('is-src');
+        else if (list.length && overlap(uses(c), list)) c.classList.add('is-rel');
+        else c.classList.add('is-dim');
+      });
+    }
+  }
+  function same(a, b) { return a && b && a.t === b.t && (a.t === 'm' ? a.k === b.k : a.el === b.el); }
+  function stateFrom(target) {
+    var tg = target.closest('.tag[data-m]'), md = target.closest('.mod'), cd = target.closest('.card');
+    if (md) return { t: 'm', k: md.getAttribute('data-m') };
+    if (tg && page().contains(tg)) return { t: 'm', k: tg.getAttribute('data-m') };
+    if (cd && page().contains(cd)) return { t: 'c', el: cd };
+    return null;
+  }
+  function scrollToFirst() {
+    var f = page().querySelector('.card.is-src');
+    if (!f) return;
+    var r = f.getBoundingClientRect(), off = topOffset();
+    if (r.top < off || r.top > window.innerHeight * 0.65) window.scrollTo({ top: window.scrollY + r.top - off - 16, behavior: 'smooth' });
+  }
+
+  document.addEventListener('mouseover', function (e) {
+    if (pinned) return;
+    var s = stateFrom(e.target);
+    if (same(s, preview) || (!s && !preview)) return;
+    preview = s; render();
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.nav') || e.target.closest('a')) return;
+    var s = stateFrom(e.target);
+    pinned = (!s || same(s, pinned)) ? null : s;
+    preview = null; render();
+    if (pinned && pinned.t === 'm') scrollToFirst();
+  });
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.nav button'));
+  function show(id, push) {
+    current = id; pinned = null; preview = null; clear();
+    tabs.forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === id ? 'true' : 'false'); });
+    document.querySelectorAll('.page').forEach(function (p) { p.hidden = p.id !== id; });
+    if (push) { history.replaceState(null, '', '#' + id); window.scrollTo(0, 0); }
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-tab'), true); }); });
+  show(location.hash === '#arch' ? 'arch' : 'plan', false);
+})();
+</script>
+</body>
+</html>
