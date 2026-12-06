@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как посчитать свою речь — методичка</title>
+<style>
+  :root {
+    --bg: #FAF8F5;
+    --surface: #FFFFFF;
+    --code-bg: #F3EFE9;
+    --code-border: #E6E0D7;
+    --ink: #201B17;
+    --muted: #6E655C;
+    --faint: #9A9088;
+    --accent: #E0452A;
+    --accent-ink: #FFFFFF;
+    --accent-soft: #FBEAE6;
+    --hairline: #E8E2D9;
+    --radius: 14px;
+    --maxw: 700px;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15120E;
+      --surface: #1E1A15;
+      --code-bg: #211C16;
+      --code-border: #322B22;
+      --ink: #F1EBE2;
+      --muted: #ADA398;
+      --faint: #7C7367;
+      --accent: #F2694F;
+      --accent-ink: #1A130F;
+      --accent-soft: #2C1D18;
+      --hairline: #2E271F;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #FAF8F5; --surface: #FFFFFF; --code-bg: #F3EFE9; --code-border: #E6E0D7;
+    --ink: #201B17; --muted: #6E655C; --faint: #9A9088; --accent: #E0452A;
+    --accent-ink: #FFFFFF; --accent-soft: #FBEAE6; --hairline: #E8E2D9;
+  }
+  :root[data-theme="dark"] {
+    --bg: #15120E; --surface: #1E1A15; --code-bg: #211C16; --code-border: #322B22;
+    --ink: #F1EBE2; --muted: #ADA398; --faint: #7C7367; --accent: #F2694F;
+    --accent-ink: #1A130F; --accent-soft: #2C1D18; --hairline: #2E271F;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 56px 22px 80px;
+  }
+
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    margin: 0 0 14px;
+  }
+  h1 {
+    font-size: clamp(28px, 6vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    margin: 0 0 20px;
+    text-wrap: balance;
+  }
+  .intro p { color: var(--muted); margin: 0 0 14px; }
+  .intro strong { color: var(--ink); font-weight: 650; }
+
+  .howto {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--accent-soft);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin: 26px 0 8px;
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .howto b { color: var(--ink); font-weight: 650; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: 22px 22px 24px;
+    margin-top: 30px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 4px;
+  }
+  .badge {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  h2 {
+    font-size: 21px;
+    letter-spacing: -0.01em;
+    font-weight: 750;
+    margin: 8px 0 6px;
+  }
+  .lead { color: var(--muted); font-size: 15.5px; margin: 0 0 16px; }
+
+  .copy {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 650;
+    color: var(--accent-ink);
+    background: var(--accent);
+    border: none;
+    border-radius: 9px;
+    padding: 9px 16px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform .08s ease, opacity .15s ease;
+    flex-shrink: 0;
+  }
+  .copy:hover { opacity: .92; }
+  .copy:active { transform: scale(0.97); }
+  .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .copy.ok { background: #2E9E6B; color: #fff; }
+
+  .prompt {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 10px;
+    padding: 16px 16px;
+    max-height: 340px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dl-btn { display: inline-block; text-decoration: none; line-height: 1.36; }
+  .dl-meta { color: var(--faint); font-size: 13.5px; margin: 0; }
+
+  details.peek > summary {
+    cursor: pointer;
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14.5px;
+    font-weight: 650;
+    color: var(--accent);
+    padding: 2px 0;
+  }
+  details.peek > summary::-webkit-details-marker { display: none; }
+  details.peek > summary::after { content: "▾"; font-size: 12px; }
+  details.peek[open] > summary::after { content: "▴"; }
+  details.peek > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  details.peek .prompt { margin-top: 12px; }
+
+  .inside { margin: 14px 0 0; padding-left: 20px; color: var(--muted); font-size: 15.5px; }
+  .inside li { margin-bottom: 8px; }
+  .inside b { color: var(--ink); font-weight: 650; }
+
+  details.full { margin-top: 30px; }
+  details.full > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    font-weight: 650;
+    font-size: 16px;
+  }
+  details.full > summary::-webkit-details-marker { display: none; }
+  details.full > summary::after { content: "▾"; color: var(--accent); font-size: 15px; }
+  details.full[open] > summary::after { content: "▴"; }
+  details.full > summary:hover { border-color: var(--accent); }
+  details.full[open] > summary {
+    border-radius: var(--radius) var(--radius) 0 0;
+    border-bottom: none;
+  }
+  .full-body {
+    border: 1px solid var(--hairline);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 4px 20px 20px;
+    background: var(--surface);
+  }
+  .full-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .full-body .prompt { max-height: 60vh; }
+
+  .tg {
+    margin-top: 40px;
+    padding: 24px 22px;
+    border-radius: var(--radius);
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    text-align: center;
+  }
+  .tg p { color: var(--muted); margin: 0 0 16px; font-size: 15.5px; }
+  .tg-btn {
+    display: inline-block;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent-ink);
+    background: var(--accent);
+    padding: 12px 24px;
+    border-radius: 10px;
+    transition: opacity .15s ease;
+  }
+  .tg-btn:hover { opacity: .92; }
+
+  footer {
+    margin-top: 46px;
+    text-align: center;
+    color: var(--faint);
+    font-size: 13px;
+  }
+
+  .steps { margin: 4px 0 18px; padding-left: 22px; color: var(--muted); font-size: 15.5px; }
+  .steps li { margin-bottom: 8px; }
+  .steps b { color: var(--ink); font-weight: 650; }
+  code { font-family: var(--mono); font-size: 0.9em; background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 5px; padding: 1px 5px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Вы написали «слово»</p>
+  <h1>Держите — методичка «Как посчитать свою речь»</h1>
+
+  <div class="intro">
+    <p>Я посчитал свои слова-паразиты за восемь месяцев. «По факту» почти ушло, когда я его заметил. А «короче» за то же время выросло в четыре раза, и его я за собой не слышал.</p>
+    <p>Записывать себя для этого не нужно. Всё уже лежит в ваших <strong>разговорах с нейросетью</strong>. На выходе: слова-паразиты на 1000 слов по месяцам, с какого слова вы начинаете фразу и чем выделялся каждый месяц.</p>
+    <p>Сразу честно: паразиты видно, если вы <strong>надиктовываете</strong> — через Whisper, голосовой ввод в телефоне или голосовой режим чата. Если только печатаете, их почти не будет: пока пишешь, сам их отсекаешь. Для печатного текста ниже отдельный разбор — ошибки, обороты, ясность, настроение.</p>
+  </div>
+
+  <div class="howto">
+    <span>👉</span>
+    <span>Быстрый путь: выгрузите историю чатов, загрузите файл в чат с нейросетью, нажмите <b>«Скопировать»</b> и вставьте промпт. Код подсчёта уже приклеен к промпту.</span>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="badge">Путь 1 · для всех</span>
+      <button class="copy" type="button" data-target="#p1">Скопировать</button>
+    </div>
+    <h2>Выгрузка + промпт</h2>
+    <ol class="steps">
+      <li><b>Выгрузите историю.</b> ChatGPT: Настройки → Управление данными → Экспорт данных. Claude: Настройки → Конфиденциальность → Экспорт данных. Ссылка на архив придёт на почту, скачайте сразу — она живёт недолго.</li>
+      <li><b>Достаньте из архива <code>conversations.json</code>.</b> Если чат не принимает его по размеру, сожмите в zip — скрипт читает и zip.</li>
+      <li><b>Откройте чат, где нейросеть запускает код.</b> В ChatGPT это обычный чат. В Claude включите в настройках выполнение кода. Загрузите файл и вставьте промпт.</li>
+    </ol>
+    <details class="peek">
+      <summary>Посмотреть промпт</summary>
+    <pre class="prompt" id="p1">Я загрузил выгрузку своих разговоров с нейросетью (ChatGPT или Claude, conversations.json или zip). Хочу посчитать свою речь: слова-паразиты, с чего я начинаю фразы и о чём говорил по месяцам.
+
+1. Сохрани код ниже в файл count_speech.py и запусти: python count_speech.py &lt;мой файл&gt;. Код не переписывай и свой подсчёт не придумывай: он уже отделяет мою речь от вставленных текстов, ссылок, путей и кода и считает на 1000 слов.
+2. Если код упал — покажи ошибку и исправь только место падения.
+3. По выводу напиши отчёт простым языком, коротко:
+   - сколько текста посчитано и какая доля похожа на голос. Голос и печать код различает по точке в конце: диктовка ставит её почти всегда, а в печатном сообщении её обычно нет. Если код пишет, что разделить не выходит, так и скажи;
+   - три главных слова-паразита по столбцу «всего» в таблице «все сообщения» (если есть таблица «только голос», дай её цифры рядом) и как они менялись по месяцам: что выросло, что ушло. Цифры только на 1000 слов, не штуками;
+   - если в выводе есть строка «Возможная смена» — расскажи о ней отдельно: одно слово ушло, а привычка нашла другое. Если такой строки нет, пары не придумывай;
+   - если код пишет, что сравнить месяцы нельзя, — так и скажи: это срез, динамики пока нет;
+   - если код пишет, что я в основном печатаю, — скажи, что паразитов в печатном тексте мало и это нормально, а в конце предложи разобрать печатную речь: орфографию, обороты, ясность, настроение;
+   - с какого слова я чаще всего начинаю фразу;
+   - темы: по списку слов каждого месяца одной строкой назови, чем я тогда занимался;
+   - одна вещь, за которой стоит последить в речи в следующем месяце.
+4. Мои сообщения не цитируй, только отдельные слова. Имена людей, в том числе моё, не называй.
+5. Ограничения: «э-э» и «м-м» в тексте почти не бывает, программа распознавания их выкидывает, поэтому по тексту их не ищи и не делай выводов. «Вот», «просто», «вообще» бывают и нормальными словами — называй их кандидатами в паразиты, а не приговором. Месяцы с пометкой «нет, мало слов» не сравнивай.
+
+Код:
+
+```python
+# -*- coding: utf-8 -*-
+"""Посчитать свою речь по разговорам с нейросетью.
+
+Что читает (определяет само):
+  - выгрузку ChatGPT или Claude: архив .zip или conversations.json из него;
+  - папку с файлами по дням, которую ведёт save_prompt.py (путь 2).
+
+Что считает: слова-паразиты на 1000 слов по месяцам, первое слово фразы,
+слова, которыми выделяется каждый месяц (по ним видны темы).
+Только ваши сообщения, ответы нейросети не трогает.
+
+Запуск:  python count_speech.py &lt;файл или папка&gt;
+         python count_speech.py &lt;файл или папка&gt; --dump мои-сообщения.txt
+         (--dump: ещё и сохранить ваши очищенные сообщения по месяцам — для разбора
+          печатного текста: орфография, обороты, ясность, настроение)
+Нужен только Python 3.9+, без библиотек.
+"""
+import json
+import re
+import sys
+import zipfile
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+FILLERS = [
+    "ну", "вот", "короче", "типа", "как бы", "в общем", "вообще", "на самом деле",
+    "по факту", "по сути", "получается", "то есть", "в принципе", "слушай", "смотри",
+    "кстати", "значит", "собственно", "реально", "просто", "это самое", "так сказать",
+    "как говорится", "допустим", "если честно", "честно говоря", "блин", "прям", "тупо",
+    "походу", "в целом", "как-то", "какой-то", "что-то",
+]
+STOP = set("""и в во не на что я с со а то как это по но к ко у же ты мы он она они оно бы ли да нет
+так там тут вот ну из за от до для о об при про или либо если чтобы чтоб его ее их мне меня мной
+мой моя мое мои нам нас наш наша наше наши тебе тебя твой твоя твое твои вы вам вас ваш все всего
+всех всем еще уже только тоже также был была было были будет будут быть есть может можно надо
+нужно нужна нужен где когда тогда потом сейчас здесь просто вообще очень этот эта эти этого этой
+этих этому том тем тот та те той тех чем чего кто кого кому который которая которое которые
+которых которой котором давай сделай сделать напиши написать посмотри смотри хочу хотел хотела
+могу можешь пожалуйста спасибо какой какая какие какое такой такая такие такое тоже всё весь вся
+свой своя свои своё себя себе сам сама само сами самый более менее больше меньше много мало
+сначала дальше после перед через между потому поэтому почему зачем вроде типа короче значит
+получается кстати реально прям ладно окей хорошо отлично ещё раз два три один одна одно""".split())
+
+WORD_RE = re.compile(r"[а-яёa-z]+(?:-[а-яёa-z]+)?")
+SENT_RE = re.compile(r"(?&lt;=[.!?…])\s+|\n+")
+NOISE_RE = re.compile(
+    r"```.*?```|`[^`\n]*`|https?://\S+|www\.\S+|\S+@\S+\.\S+|[A-Za-z]:[\\/]\S*|~?/[\w.\-/]+/\S*"
+    r"|\S+\.(?:md|py|js|ts|tsx|json|html|css|txt|pdf|png|jpg|csv|xlsx|docx)\b|&lt;[^&gt;]{1,200}&gt;",
+    re.S | re.I)
+TAGGED_RE = re.compile(r"&lt;([a-z][\w-]*)[^&gt;]*&gt;.*?&lt;/\1&gt;", re.S | re.I)   # вставки в тегах
+MD_LINE_RE = re.compile(r"^\s*(?:#{1,6} |[-*+] |\d+[.)] |\|)", re.M)
+DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+BLOCK_RE = re.compile(r"^## (\d{2}:\d{2}:\d{2})\s*$", re.M)
+
+
+def norm(text):
+    return text.lower().replace("ё", "е")
+
+
+def filler_pattern(phrase):
+    p = re.escape(norm(phrase)).replace(r"\ ", r"\s+")
+    return re.compile(r"(?&lt;![а-яa-z-])" + p + r"(?![а-яa-z-])")
+
+
+FILLER_P = {f: filler_pattern(f) for f in FILLERS}
+FILLER_WORDS = {w for f in FILLERS for w in f.split()}
+
+
+# ---------- чтение ----------
+
+def ts_from(value):
+    if value is None or value == "":
+        return None
+    if isinstance(value, (int, float)):
+        return datetime.fromtimestamp(value, tz=timezone.utc)
+    try:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def from_claude(conv):
+    for m in conv.get("chat_messages") or []:
+        if m.get("sender") != "human":
+            continue
+        text = m.get("text") or "\n".join(
+            c.get("text", "") for c in m.get("content") or [] if c.get("type") == "text")
+        yield ts_from(m.get("created_at")), text, None
+
+
+def from_chatgpt(conv):
+    mapping = conv.get("mapping") or {}
+    ids, node = [], conv.get("current_node")
+    while node and node in mapping:          # основная ветка, без отменённых правок
+        ids.append(node)
+        node = mapping[node].get("parent")
+    if not ids:
+        ids = list(mapping)
+    for nid in reversed(ids):
+        msg = (mapping.get(nid) or {}).get("message") or {}
+        if (msg.get("author") or {}).get("role") != "user":
+            continue
+        if (msg.get("metadata") or {}).get("is_visually_hidden_from_conversation"):
+            continue
+        content = msg.get("content") or {}
+        if content.get("content_type") not in ("text", "multimodal_text"):
+            continue                          # инструкции профиля и служебное — не речь
+        parts, voice = [], None
+        for p in content.get("parts") or []:
+            if isinstance(p, str):
+                parts.append(p)
+            elif isinstance(p, dict) and p.get("content_type") == "audio_transcription":
+                parts.append(p.get("text", ""))
+                voice = True                  # голосовой режим ChatGPT
+        when = ts_from(msg.get("create_time")) or ts_from(conv.get("create_time"))
+        yield when, "\n".join(parts), voice
+
+
+def from_json_bytes(raw):
+    data = json.loads(raw.decode("utf-8"))
+    if isinstance(data, dict):
+        data = data.get("conversations") or [data]
+    for conv in data:
+        if not isinstance(conv, dict):
+            continue
+        if "chat_messages" in conv:
+            yield from from_claude(conv)
+        elif "mapping" in conv:
+            yield from from_chatgpt(conv)
+
+
+def from_folder(root):
+    for day in sorted(p for p in root.rglob("*") if p.is_dir() and DAY_RE.match(p.name)):
+        for md in sorted(day.glob("*.md")):
+            text = md.read_text(encoding="utf-8", errors="replace")
+            ms = list(BLOCK_RE.finditer(text))
+            for i, m in enumerate(ms):
+                end = ms[i + 1].start() if i + 1 &lt; len(ms) else len(text)
+                when = datetime.strptime(day.name + " " + m.group(1), "%Y-%m-%d %H:%M:%S")
+                yield when, text[m.end():end].strip(), None
+
+
+def load(path):
+    path = Path(path)
+    if path.is_dir():
+        return list(from_folder(path))
+    if zipfile.is_zipfile(path):
+        out = []
+        with zipfile.ZipFile(path) as z:
+            for name in z.namelist():
+                if re.search(r"(^|/)conversations[^/]*\.json$", name):
+                    out += list(from_json_bytes(z.read(name)))
+        return out
+    return list(from_json_bytes(path.read_bytes()))
+
+
+# ---------- очистка: оставить только речь ----------
+
+def looks_pasted(text):
+    if text.count("```") &gt;= 2 or len(MD_LINE_RE.findall(text)) &gt;= 3:
+        return True
+    if len(text) &gt;= 1500:
+        words = max(1, len(text.split()))
+        fill = sum(len(p.findall(norm(text))) for p in FILLER_P.values())
+        return fill / words &lt; 0.005           # длинно и без единого паразита — чужой текст
+    return False
+
+
+def clean(items):
+    rows = []
+    for when, text, voice in items:
+        text = (text or "").strip()
+        if not text or when is None or looks_pasted(text):
+            continue
+        body = re.sub(r"\s+", " ", NOISE_RE.sub(" ", TAGGED_RE.sub(" ", text))).strip()
+        if len(WORD_RE.findall(norm(body))) &lt; 3:
+            continue
+        if voice is None:
+            voice = text.rstrip().endswith(".")   # диктовка ставит точку, в печати её обычно нет
+        rows.append({"month": when.strftime("%Y-%m"), "date": when.strftime("%Y-%m-%d"),
+                     "text": norm(body), "raw": body, "voice": voice})
+    heads = Counter(r["text"][:70] for r in rows if len(r["text"]) &gt; 40)
+    repeated = {h for h, c in heads.items() if c &gt;= 3}    # шаблонные сообщения
+    return [r for r in rows if r["text"][:70] not in repeated], len(items)
+
+
+# ---------- подсчёт ----------
+
+def words_of(rows):
+    return sum(len(WORD_RE.findall(r["text"])) for r in rows)
+
+
+def per_1000(rows):
+    full = "\n".join(r["text"] for r in rows)
+    w = max(1, words_of(rows))
+    return {f: len(p.findall(full)) * 1000 / w for f, p in FILLER_P.items()}
+
+
+def openers(rows):
+    c = Counter()
+    for r in rows:
+        for s in SENT_RE.split(r["text"]):
+            t = WORD_RE.findall(s)
+            if len(t) &gt;= 3:
+                c[t[0]] += 1
+    return c
+
+
+def stem(w):
+    return w[:6]
+
+
+def month_topics(by_month, top=12):
+    forms, counts = defaultdict(Counter), {}
+    for mo, rows in by_month.items():
+        c = Counter()
+        for r in rows:
+            for w in WORD_RE.findall(r["text"]):
+                if len(w) &gt; 3 and w not in STOP and w not in FILLER_WORDS:
+                    c[stem(w)] += 1
+                    forms[stem(w)][w] += 1
+        counts[mo] = c
+    total = Counter()
+    for c in counts.values():
+        total.update(c)
+    n_all = sum(total.values())
+    out = {}
+    for mo, c in counts.items():
+        n = sum(c.values())
+        if n &lt; 300 or n_all - n &lt; 300:
+            continue
+        min_count = max(3, n // 500)
+        rows = []
+        for s, a in c.items():
+            if a &lt; min_count:
+                continue
+            ratio = (a / n) / ((total[s] - a + 1) / (n_all - n))
+            rows.append((forms[s].most_common(1)[0][0], a, ratio))
+        out[mo] = sorted(rows, key=lambda r: -r[2] * min(r[1], 40))[:top]
+    return out
+
+
+def table(header, lines):
+    widths = [max(len(str(x)) for x in col) for col in zip(header, *lines)]
+    fmt = "  ".join("{:&lt;%d}" % w for w in widths)
+    return "\n".join([fmt.format(*header)] + [fmt.format(*map(str, ln)) for ln in lines])
+
+
+def report(rows, total_msgs):
+    months = sorted({r["month"] for r in rows})
+    by_month = {m: [r for r in rows if r["month"] == m] for m in months}
+    voice = [r for r in rows if r["voice"]]
+    share = 100 * len(voice) / max(1, len(rows))
+    split_ok = 10 &lt;= share &lt;= 90 and words_of(voice) &gt;= 2000
+    out = ["# Сводка",
+           f"Ваших сообщений: {total_msgs}. Осталось после очистки: {len(rows)} "
+           f"(убраны вставленные тексты, код, ссылки, пути, шаблоны).",
+           f"Слов: {words_of(rows)}. Месяцев: {len(months)}.",
+           f"С точкой в конце (похоже на голос): {share:.0f}%."]
+    if not split_ok:
+        out.append("Разделить голос и текст по точке не выходит: точка стоит почти везде или "
+                   "почти нигде, либо голоса мало. Дальше всё считается вместе.")
+    if share &lt; 10:
+        out.append("Похоже, вы в основном печатаете. В печатном тексте паразитов мало: их отсекаешь, "
+                   "пока пишешь. Цифры ниже смотрите как срез, а печатную речь лучше разобрать "
+                   "по смыслу: запустите с --dump и отдайте файл чату.")
+    out.append("")
+    out.append(table(["месяц", "сообщений", "слов", "голос, %", "в сравнении"],
+                     [[m, len(by_month[m]), words_of(by_month[m]),
+                       round(100 * sum(r["voice"] for r in by_month[m]) / len(by_month[m])),
+                       "да" if words_of(by_month[m]) &gt;= 1000 else "нет, мало слов"]
+                      for m in months]))
+
+    groups = [("все сообщения", rows)]
+    if split_ok:
+        groups.append(("только голос", voice))
+    for title, grp in groups:
+        gm = {m: [r for r in grp if r["month"] == m] for m in months}
+        good = [m for m in months if words_of(gm[m]) &gt;= 1000]
+        overall = per_1000(grp)
+        top = [f for f, v in sorted(overall.items(), key=lambda kv: -kv[1]) if v &gt; 0][:12]
+        out += ["", f"# Слова-паразиты на 1000 слов — {title}",
+                "Месяцы, где меньше 1000 слов, не показаны: там цифры прыгают от пары сообщений."]
+        if not good:
+            out.append("Мало слов для помесячного счёта.")
+            continue
+        rates = {m: per_1000(gm[m]) for m in good}
+        out.append(table(["слово", "всего"] + good,
+                         [[f, f"{overall[f]:.1f}"] + [f"{rates[m][f]:.1f}" for m in good]
+                          for f in top]))
+        solid = [m for m in good if words_of(gm[m]) &gt;= 3000]
+        if len(solid) &lt; 2:
+            out += ["", "Сравнить первый и последний месяц нельзя: нужно хотя бы два месяца "
+                        "от 3000 слов. Таблица выше — срез, а не динамика."]
+        else:
+            a, b = solid[0], solid[-1]
+            ch = []
+            for f in FILLERS:
+                x, y = rates[a][f], rates[b][f]
+                if max(x, y) &gt;= 0.5:
+                    ch.append((f, x, y, (y + 0.1) / (x + 0.1)))
+            ch.sort(key=lambda r: -r[3])
+            up = [r for r in ch[:5] if r[3] &gt; 1.3]
+            down = [r for r in ch[::-1][:5] if r[3] &lt; 0.77]
+            out += ["", f"Выросло сильнее всего ({a} → {b}, слов {words_of(gm[a])} → {words_of(gm[b])}):"]
+            out += [f"  {f}: {x:.1f} → {y:.1f}" for f, x, y, k in up] or ["  ничего заметно"]
+            out += [f"Упало сильнее всего ({a} → {b}):"]
+            out += [f"  {f}: {x:.1f} → {y:.1f}" for f, x, y, k in down] or ["  ничего заметно"]
+            pairs = [(d[0], u[0]) for d in down for u in up
+                     if d[3] &lt;= 0.5 and u[3] &gt;= 2 and d[1] &gt;= 1 and u[2] &gt;= 1]
+            for old, new in pairs[:2]:
+                out.append(f"Возможная смена: «{old}» упало минимум вдвое, «{new}» за то же время "
+                           f"выросло минимум вдвое. Похоже, одна привычка сменила слово.")
+
+    op = openers(rows)
+    n_sent = sum(op.values())
+    out += ["", "# Первое слово фразы",
+            f"Фраз от трёх слов: {n_sent}. Доля фраз, которые начинаются с этого слова:"]
+    good = [m for m in months if words_of(by_month[m]) &gt;= 1000]
+    mop = {m: openers(by_month[m]) for m in good}
+    lines = []
+    for w, c in op.most_common(10):
+        line = [w, f"{100 * c / max(1, n_sent):.1f}%"]
+        line += [f"{100 * mop[m][w] / max(1, sum(mop[m].values())):.1f}%" for m in good]
+        lines.append(line)
+    out.append(table(["слово", "всего"] + good, lines))
+
+    out += ["", "# Чем выделяется каждый месяц",
+            "Слова, которые в этом месяце встречаются заметно чаще, чем в остальные. По ним видны темы."]
+    topics = month_topics(by_month)
+    if not topics:
+        out.append("Мало данных: нужно хотя бы два месяца, в которых больше пары сотен слов.")
+    for m, ws in topics.items():
+        out.append(f"{m}: " + ", ".join(w for w, a, k in ws))
+    return "\n".join(out)
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    if len(sys.argv) &lt; 2:
+        print(__doc__)
+        return 1
+    items = load(sys.argv[1])
+    rows, total = clean(items)
+    if not rows:
+        print("Не нашёл ваших сообщений. Проверьте, что это выгрузка ChatGPT или Claude "
+              "(conversations.json или архив) либо папка с файлами по дням.")
+        return 1
+    print(report(rows, total))
+    if "--dump" in sys.argv:
+        i = sys.argv.index("--dump")
+        path = Path(sys.argv[i + 1] if len(sys.argv) &gt; i + 1 else "мои-сообщения.txt")
+        dump(rows, path)
+        print(f"\nСообщения сохранены: {path} ({len(rows)} шт.)")
+    return 0
+
+
+def dump(rows, path):
+    """Очищенные сообщения по месяцам, как написаны: регистр и знаки не тронуты."""
+    voice = [r for r in rows if r["voice"]]
+    share = 100 * len(voice) / max(1, len(rows))
+    mark = 10 &lt;= share &lt;= 90 and words_of(voice) &gt;= 2000   # пометку «голос» ставим, только если признак работает
+    lines = []
+    for m in sorted({r["month"] for r in rows}):
+        part = sorted((r for r in rows if r["month"] == m), key=lambda r: r["date"])
+        lines += [f"# {m} · сообщений: {len(part)}", ""]
+        lines += [f"[{r['date']}{' · голос' if mark and r['voice'] else ''}] {r['raw']}" for r in part]
+        lines.append("")
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```</pre>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="badge">Если вы печатаете</span>
+      <button class="copy" type="button" data-target="#p3">Скопировать</button>
+    </div>
+    <h2>Разобрать, как вы пишете</h2>
+    <p class="lead">Выгрузка и чат те же, промпт другой. Скрипт вытащит ваши сообщения по месяцам, а чат прочитает их по смыслу: какие ошибки повторяются, какие обороты любимые, понятно ли с первого раза, чего вы хотите, какое было настроение.</p>
+    <details class="peek">
+      <summary>Посмотреть промпт</summary>
+    <pre class="prompt" id="p3">Я загрузил выгрузку своих разговоров с нейросетью (ChatGPT или Claude, conversations.json или zip). Я в основном печатаю, а не надиктовываю. Хочу посмотреть, как я пишу.
+
+1. Сохрани код ниже в файл count_speech.py и запусти: python count_speech.py &lt;мой файл&gt; --dump мои-сообщения.txt. Код вытащит только мои сообщения, без вставленных текстов, ссылок и кода, и разложит их по месяцам. Код не переписывай.
+2. Прочитай мои-сообщения.txt. Если он большой, бери сообщения из каждого месяца равномерно, а не только первые, и скажи, сколько прочитал.
+3. Напиши отчёт простым языком, коротко:
+   - орфография и пунктуация: какие ошибки повторяются, а не разовые опечатки, по 2–3 примера;
+   - любимые обороты: что я повторяю чаще всего, есть ли канцелярит и пустые слова;
+   - ясность: понятно ли из первого сообщения, чего я хочу, как часто следом идёт уточнение или «нет, я имел в виду»; что мешает чаще всего — нет цели, нет контекста, всё в одной фразе;
+   - настроение по месяцам, одной строкой на месяц, и по каким признакам ты это видишь;
+   - одна вещь, которую стоит поменять в том, как я пишу.
+4. Мои сообщения целиком не цитируй, только отдельные слова и обороты. Имена людей, в том числе моё, не называй.
+5. Это оценка на глаз, а не измерение. Где не уверен, так и пиши.
+
+Код:
+
+```python
+# -*- coding: utf-8 -*-
+"""Посчитать свою речь по разговорам с нейросетью.
+
+Что читает (определяет само):
+  - выгрузку ChatGPT или Claude: архив .zip или conversations.json из него;
+  - папку с файлами по дням, которую ведёт save_prompt.py (путь 2).
+
+Что считает: слова-паразиты на 1000 слов по месяцам, первое слово фразы,
+слова, которыми выделяется каждый месяц (по ним видны темы).
+Только ваши сообщения, ответы нейросети не трогает.
+
+Запуск:  python count_speech.py &lt;файл или папка&gt;
+         python count_speech.py &lt;файл или папка&gt; --dump мои-сообщения.txt
+         (--dump: ещё и сохранить ваши очищенные сообщения по месяцам — для разбора
+          печатного текста: орфография, обороты, ясность, настроение)
+Нужен только Python 3.9+, без библиотек.
+"""
+import json
+import re
+import sys
+import zipfile
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+FILLERS = [
+    "ну", "вот", "короче", "типа", "как бы", "в общем", "вообще", "на самом деле",
+    "по факту", "по сути", "получается", "то есть", "в принципе", "слушай", "смотри",
+    "кстати", "значит", "собственно", "реально", "просто", "это самое", "так сказать",
+    "как говорится", "допустим", "если честно", "честно говоря", "блин", "прям", "тупо",
+    "походу", "в целом", "как-то", "какой-то", "что-то",
+]
+STOP = set("""и в во не на что я с со а то как это по но к ко у же ты мы он она они оно бы ли да нет
+так там тут вот ну из за от до для о об при про или либо если чтобы чтоб его ее их мне меня мной
+мой моя мое мои нам нас наш наша наше наши тебе тебя твой твоя твое твои вы вам вас ваш все всего
+всех всем еще уже только тоже также был была было были будет будут быть есть может можно надо
+нужно нужна нужен где когда тогда потом сейчас здесь просто вообще очень этот эта эти этого этой
+этих этому том тем тот та те той тех чем чего кто кого кому который которая которое которые
+которых которой котором давай сделай сделать напиши написать посмотри смотри хочу хотел хотела
+могу можешь пожалуйста спасибо какой какая какие какое такой такая такие такое тоже всё весь вся
+свой своя свои своё себя себе сам сама само сами самый более менее больше меньше много мало
+сначала дальше после перед через между потому поэтому почему зачем вроде типа короче значит
+получается кстати реально прям ладно окей хорошо отлично ещё раз два три один одна одно""".split())
+
+WORD_RE = re.compile(r"[а-яёa-z]+(?:-[а-яёa-z]+)?")
+SENT_RE = re.compile(r"(?&lt;=[.!?…])\s+|\n+")
+NOISE_RE = re.compile(
+    r"```.*?```|`[^`\n]*`|https?://\S+|www\.\S+|\S+@\S+\.\S+|[A-Za-z]:[\\/]\S*|~?/[\w.\-/]+/\S*"
+    r"|\S+\.(?:md|py|js|ts|tsx|json|html|css|txt|pdf|png|jpg|csv|xlsx|docx)\b|&lt;[^&gt;]{1,200}&gt;",
+    re.S | re.I)
+TAGGED_RE = re.compile(r"&lt;([a-z][\w-]*)[^&gt;]*&gt;.*?&lt;/\1&gt;", re.S | re.I)   # вставки в тегах
+MD_LINE_RE = re.compile(r"^\s*(?:#{1,6} |[-*+] |\d+[.)] |\|)", re.M)
+DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+BLOCK_RE = re.compile(r"^## (\d{2}:\d{2}:\d{2})\s*$", re.M)
+
+
+def norm(text):
+    return text.lower().replace("ё", "е")
+
+
+def filler_pattern(phrase):
+    p = re.escape(norm(phrase)).replace(r"\ ", r"\s+")
+    return re.compile(r"(?&lt;![а-яa-z-])" + p + r"(?![а-яa-z-])")
+
+
+FILLER_P = {f: filler_pattern(f) for f in FILLERS}
+FILLER_WORDS = {w for f in FILLERS for w in f.split()}
+
+
+# ---------- чтение ----------
+
+def ts_from(value):
+    if value is None or value == "":
+        return None
+    if isinstance(value, (int, float)):
+        return datetime.fromtimestamp(value, tz=timezone.utc)
+    try:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def from_claude(conv):
+    for m in conv.get("chat_messages") or []:
+        if m.get("sender") != "human":
+            continue
+        text = m.get("text") or "\n".join(
+            c.get("text", "") for c in m.get("content") or [] if c.get("type") == "text")
+        yield ts_from(m.get("created_at")), text, None
+
+
+def from_chatgpt(conv):
+    mapping = conv.get("mapping") or {}
+    ids, node = [], conv.get("current_node")
+    while node and node in mapping:          # основная ветка, без отменённых правок
+        ids.append(node)
+        node = mapping[node].get("parent")
+    if not ids:
+        ids = list(mapping)
+    for nid in reversed(ids):
+        msg = (mapping.get(nid) or {}).get("message") or {}
+        if (msg.get("author") or {}).get("role") != "user":
+            continue
+        if (msg.get("metadata") or {}).get("is_visually_hidden_from_conversation"):
+            continue
+        content = msg.get("content") or {}
+        if content.get("content_type") not in ("text", "multimodal_text"):
+            continue                          # инструкции профиля и служебное — не речь
+        parts, voice = [], None
+        for p in content.get("parts") or []:
+            if isinstance(p, str):
+                parts.append(p)
+            elif isinstance(p, dict) and p.get("content_type") == "audio_transcription":
+                parts.append(p.get("text", ""))
+                voice = True                  # голосовой режим ChatGPT
+        when = ts_from(msg.get("create_time")) or ts_from(conv.get("create_time"))
+        yield when, "\n".join(parts), voice
+
+
+def from_json_bytes(raw):
+    data = json.loads(raw.decode("utf-8"))
+    if isinstance(data, dict):
+        data = data.get("conversations") or [data]
+    for conv in data:
+        if not isinstance(conv, dict):
+            continue
+        if "chat_messages" in conv:
+            yield from from_claude(conv)
+        elif "mapping" in conv:
+            yield from from_chatgpt(conv)
+
+
+def from_folder(root):
+    for day in sorted(p for p in root.rglob("*") if p.is_dir() and DAY_RE.match(p.name)):
+        for md in sorted(day.glob("*.md")):
+            text = md.read_text(encoding="utf-8", errors="replace")
+            ms = list(BLOCK_RE.finditer(text))
+            for i, m in enumerate(ms):
+                end = ms[i + 1].start() if i + 1 &lt; len(ms) else len(text)
+                when = datetime.strptime(day.name + " " + m.group(1), "%Y-%m-%d %H:%M:%S")
+                yield when, text[m.end():end].strip(), None
+
+
+def load(path):
+    path = Path(path)
+    if path.is_dir():
+        return list(from_folder(path))
+    if zipfile.is_zipfile(path):
+        out = []
+        with zipfile.ZipFile(path) as z:
+            for name in z.namelist():
+                if re.search(r"(^|/)conversations[^/]*\.json$", name):
+                    out += list(from_json_bytes(z.read(name)))
+        return out
+    return list(from_json_bytes(path.read_bytes()))
+
+
+# ---------- очистка: оставить только речь ----------
+
+def looks_pasted(text):
+    if text.count("```") &gt;= 2 or len(MD_LINE_RE.findall(text)) &gt;= 3:
+        return True
+    if len(text) &gt;= 1500:
+        words = max(1, len(text.split()))
+        fill = sum(len(p.findall(norm(text))) for p in FILLER_P.values())
+        return fill / words &lt; 0.005           # длинно и без единого паразита — чужой текст
+    return False
+
+
+def clean(items):
+    rows = []
+    for when, text, voice in items:
+        text = (text or "").strip()
+        if not text or when is None or looks_pasted(text):
+            continue
+        body = re.sub(r"\s+", " ", NOISE_RE.sub(" ", TAGGED_RE.sub(" ", text))).strip()
+        if len(WORD_RE.findall(norm(body))) &lt; 3:
+            continue
+        if voice is None:
+            voice = text.rstrip().endswith(".")   # диктовка ставит точку, в печати её обычно нет
+        rows.append({"month": when.strftime("%Y-%m"), "date": when.strftime("%Y-%m-%d"),
+                     "text": norm(body), "raw": body, "voice": voice})
+    heads = Counter(r["text"][:70] for r in rows if len(r["text"]) &gt; 40)
+    repeated = {h for h, c in heads.items() if c &gt;= 3}    # шаблонные сообщения
+    return [r for r in rows if r["text"][:70] not in repeated], len(items)
+
+
+# ---------- подсчёт ----------
+
+def words_of(rows):
+    return sum(len(WORD_RE.findall(r["text"])) for r in rows)
+
+
+def per_1000(rows):
+    full = "\n".join(r["text"] for r in rows)
+    w = max(1, words_of(rows))
+    return {f: len(p.findall(full)) * 1000 / w for f, p in FILLER_P.items()}
+
+
+def openers(rows):
+    c = Counter()
+    for r in rows:
+        for s in SENT_RE.split(r["text"]):
+            t = WORD_RE.findall(s)
+            if len(t) &gt;= 3:
+                c[t[0]] += 1
+    return c
+
+
+def stem(w):
+    return w[:6]
+
+
+def month_topics(by_month, top=12):
+    forms, counts = defaultdict(Counter), {}
+    for mo, rows in by_month.items():
+        c = Counter()
+        for r in rows:
+            for w in WORD_RE.findall(r["text"]):
+                if len(w) &gt; 3 and w not in STOP and w not in FILLER_WORDS:
+                    c[stem(w)] += 1
+                    forms[stem(w)][w] += 1
+        counts[mo] = c
+    total = Counter()
+    for c in counts.values():
+        total.update(c)
+    n_all = sum(total.values())
+    out = {}
+    for mo, c in counts.items():
+        n = sum(c.values())
+        if n &lt; 300 or n_all - n &lt; 300:
+            continue
+        min_count = max(3, n // 500)
+        rows = []
+        for s, a in c.items():
+            if a &lt; min_count:
+                continue
+            ratio = (a / n) / ((total[s] - a + 1) / (n_all - n))
+            rows.append((forms[s].most_common(1)[0][0], a, ratio))
+        out[mo] = sorted(rows, key=lambda r: -r[2] * min(r[1], 40))[:top]
+    return out
+
+
+def table(header, lines):
+    widths = [max(len(str(x)) for x in col) for col in zip(header, *lines)]
+    fmt = "  ".join("{:&lt;%d}" % w for w in widths)
+    return "\n".join([fmt.format(*header)] + [fmt.format(*map(str, ln)) for ln in lines])
+
+
+def report(rows, total_msgs):
+    months = sorted({r["month"] for r in rows})
+    by_month = {m: [r for r in rows if r["month"] == m] for m in months}
+    voice = [r for r in rows if r["voice"]]
+    share = 100 * len(voice) / max(1, len(rows))
+    split_ok = 10 &lt;= share &lt;= 90 and words_of(voice) &gt;= 2000
+    out = ["# Сводка",
+           f"Ваших сообщений: {total_msgs}. Осталось после очистки: {len(rows)} "
+           f"(убраны вставленные тексты, код, ссылки, пути, шаблоны).",
+           f"Слов: {words_of(rows)}. Месяцев: {len(months)}.",
+           f"С точкой в конце (похоже на голос): {share:.0f}%."]
+    if not split_ok:
+        out.append("Разделить голос и текст по точке не выходит: точка стоит почти везде или "
+                   "почти нигде, либо голоса мало. Дальше всё считается вместе.")
+    if share &lt; 10:
+        out.append("Похоже, вы в основном печатаете. В печатном тексте паразитов мало: их отсекаешь, "
+                   "пока пишешь. Цифры ниже смотрите как срез, а печатную речь лучше разобрать "
+                   "по смыслу: запустите с --dump и отдайте файл чату.")
+    out.append("")
+    out.append(table(["месяц", "сообщений", "слов", "голос, %", "в сравнении"],
+                     [[m, len(by_month[m]), words_of(by_month[m]),
+                       round(100 * sum(r["voice"] for r in by_month[m]) / len(by_month[m])),
+                       "да" if words_of(by_month[m]) &gt;= 1000 else "нет, мало слов"]
+                      for m in months]))
+
+    groups = [("все сообщения", rows)]
+    if split_ok:
+        groups.append(("только голос", voice))
+    for title, grp in groups:
+        gm = {m: [r for r in grp if r["month"] == m] for m in months}
+        good = [m for m in months if words_of(gm[m]) &gt;= 1000]
+        overall = per_1000(grp)
+        top = [f for f, v in sorted(overall.items(), key=lambda kv: -kv[1]) if v &gt; 0][:12]
+        out += ["", f"# Слова-паразиты на 1000 слов — {title}",
+                "Месяцы, где меньше 1000 слов, не показаны: там цифры прыгают от пары сообщений."]
+        if not good:
+            out.append("Мало слов для помесячного счёта.")
+            continue
+        rates = {m: per_1000(gm[m]) for m in good}
+        out.append(table(["слово", "всего"] + good,
+                         [[f, f"{overall[f]:.1f}"] + [f"{rates[m][f]:.1f}" for m in good]
+                          for f in top]))
+        solid = [m for m in good if words_of(gm[m]) &gt;= 3000]
+        if len(solid) &lt; 2:
+            out += ["", "Сравнить первый и последний месяц нельзя: нужно хотя бы два месяца "
+                        "от 3000 слов. Таблица выше — срез, а не динамика."]
+        else:
+            a, b = solid[0], solid[-1]
+            ch = []
+            for f in FILLERS:
+                x, y = rates[a][f], rates[b][f]
+                if max(x, y) &gt;= 0.5:
+                    ch.append((f, x, y, (y + 0.1) / (x + 0.1)))
+            ch.sort(key=lambda r: -r[3])
+            up = [r for r in ch[:5] if r[3] &gt; 1.3]
+            down = [r for r in ch[::-1][:5] if r[3] &lt; 0.77]
+            out += ["", f"Выросло сильнее всего ({a} → {b}, слов {words_of(gm[a])} → {words_of(gm[b])}):"]
+            out += [f"  {f}: {x:.1f} → {y:.1f}" for f, x, y, k in up] or ["  ничего заметно"]
+            out += [f"Упало сильнее всего ({a} → {b}):"]
+            out += [f"  {f}: {x:.1f} → {y:.1f}" for f, x, y, k in down] or ["  ничего заметно"]
+            pairs = [(d[0], u[0]) for d in down for u in up
+                     if d[3] &lt;= 0.5 and u[3] &gt;= 2 and d[1] &gt;= 1 and u[2] &gt;= 1]
+            for old, new in pairs[:2]:
+                out.append(f"Возможная смена: «{old}» упало минимум вдвое, «{new}» за то же время "
+                           f"выросло минимум вдвое. Похоже, одна привычка сменила слово.")
+
+    op = openers(rows)
+    n_sent = sum(op.values())
+    out += ["", "# Первое слово фразы",
+            f"Фраз от трёх слов: {n_sent}. Доля фраз, которые начинаются с этого слова:"]
+    good = [m for m in months if words_of(by_month[m]) &gt;= 1000]
+    mop = {m: openers(by_month[m]) for m in good}
+    lines = []
+    for w, c in op.most_common(10):
+        line = [w, f"{100 * c / max(1, n_sent):.1f}%"]
+        line += [f"{100 * mop[m][w] / max(1, sum(mop[m].values())):.1f}%" for m in good]
+        lines.append(line)
+    out.append(table(["слово", "всего"] + good, lines))
+
+    out += ["", "# Чем выделяется каждый месяц",
+            "Слова, которые в этом месяце встречаются заметно чаще, чем в остальные. По ним видны темы."]
+    topics = month_topics(by_month)
+    if not topics:
+        out.append("Мало данных: нужно хотя бы два месяца, в которых больше пары сотен слов.")
+    for m, ws in topics.items():
+        out.append(f"{m}: " + ", ".join(w for w, a, k in ws))
+    return "\n".join(out)
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    if len(sys.argv) &lt; 2:
+        print(__doc__)
+        return 1
+    items = load(sys.argv[1])
+    rows, total = clean(items)
+    if not rows:
+        print("Не нашёл ваших сообщений. Проверьте, что это выгрузка ChatGPT или Claude "
+              "(conversations.json или архив) либо папка с файлами по дням.")
+        return 1
+    print(report(rows, total))
+    if "--dump" in sys.argv:
+        i = sys.argv.index("--dump")
+        path = Path(sys.argv[i + 1] if len(sys.argv) &gt; i + 1 else "мои-сообщения.txt")
+        dump(rows, path)
+        print(f"\nСообщения сохранены: {path} ({len(rows)} шт.)")
+    return 0
+
+
+def dump(rows, path):
+    """Очищенные сообщения по месяцам, как написаны: регистр и знаки не тронуты."""
+    voice = [r for r in rows if r["voice"]]
+    share = 100 * len(voice) / max(1, len(rows))
+    mark = 10 &lt;= share &lt;= 90 and words_of(voice) &gt;= 2000   # пометку «голос» ставим, только если признак работает
+    lines = []
+    for m in sorted({r["month"] for r in rows}):
+        part = sorted((r for r in rows if r["month"] == m), key=lambda r: r["date"])
+        lines += [f"# {m} · сообщений: {len(part)}", ""]
+        lines += [f"[{r['date']}{' · голос' if mark and r['voice'] else ''}] {r['raw']}" for r in part]
+        lines.append("")
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```</pre>
+    </details>
+    <p class="lead" style="margin-top:14px">Отчёт готов — не закрывайте чат, файл уже у него. Спросите дальше: «опиши, как я писал в первый месяц и в последний, как будто это два разных человека», «перепиши три моих типичных запроса так, чтобы ты понял их с первого раза», «какими словами я пишу, когда тороплюсь?».</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="badge">Без чата</span>
+      <a class="copy dl-btn" href="../../files/rech/count_speech.py" download>Скачать</a>
+    </div>
+    <h2>Посчитать у себя на компьютере</h2>
+    <p class="lead">Не хочется отдавать переписку целиком или чат не запускает код — скачайте скрипт и запустите сами: <code>python count_speech.py conversations.json</code>. Нужен только Python, выгрузка никуда не уходит.</p>
+    <p class="dl-meta">count_speech.py · ~18 КБ · Python 3.9+, без библиотек</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="badge">Путь 2 · Claude Code</span>
+      <button class="copy" type="button" data-target="#p2">Скопировать</button>
+    </div>
+    <h2>Сохранять каждое сообщение</h2>
+    <p class="lead">Хук складывает каждое ваше сообщение в папку дня, раз в месяц запускаете подсчёт. Вставьте промпт в Claude Code — он скачает два файла, поставит хук и сразу посчитает историю за последний месяц.</p>
+    <p class="lead">Всё хранится только у вас на компьютере. Хук сохраняет всё, что вы пишете в Claude Code, поэтому пароли и ключи в чат не вставляйте: они окажутся и в этой папке.</p>
+    <details class="peek">
+      <summary>Посмотреть промпт</summary>
+    <pre class="prompt" id="p2">Настрой мне подсчёт моей речи.
+
+1. Скачай два файла в папку ~/.claude/scripts/:
+   https://afest.github.io/pages/files/rech/save_prompt.py
+   https://afest.github.io/pages/files/rech/count_speech.py
+   Прочитай оба перед установкой и в двух строках скажи, что они делают.
+2. Добавь в ~/.claude/settings.json хук UserPromptSubmit, который запускает save_prompt.py. Мои настройки и другие хуки не трогай. Проверь, какой командой у меня запускается Python (python или python3), и используй её.
+3. Запусти save_prompt.py с флагом --backfill: он перенесёт в папку историю, которую Claude Code уже хранит у себя.
+4. Запусти count_speech.py на папке ~/speech и расскажи по выводу простым языком: три главных слова-паразита на 1000 слов и как они менялись по месяцам, с какого слова я чаще начинаю фразу, чем выделялся каждый месяц. Мои сообщения не цитируй.</pre>
+    </details>
+    <div class="row">
+      <a class="copy dl-btn" href="../../files/rech/save_prompt.py" download>save_prompt.py</a>
+      <a class="copy dl-btn" href="../../files/rech/count_speech.py" download>count_speech.py</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="badge">Почему так</span>
+    </div>
+    <h2>Четыре ошибки, на которых я споткнулся</h2>
+    <ul class="inside">
+      <li><b>Голос отдельно от текста.</b> Печатаю я коротко и почти без паразитов, надиктовываю длинно и с ними. Отличить помогает точка в конце: диктовка её ставит, а в печатном сообщении её обычно нет. Скрипт сначала проверяет, работает ли этот признак у вас.</li>
+      <li><b>Всё, что не речь, выкидывается.</b> Вставленный кусок письма, ссылка, путь к файлу, код. Иначе скрипт посчитает чужие слова как ваши.</li>
+      <li><b>На тысячу слов, а не штуками.</b> В одном месяце я говорил с нейросетью втрое больше, чем в другом. Штуки покажут рост там, где просто было больше разговоров.</li>
+      <li><b>«Э-э» по тексту не ищем.</b> Программа распознавания его выкидывает, а «ну», «вот» и «так» оставляет. «Э-э» считают по звуку, это отдельная история.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="badge">Как читать</span>
+    </div>
+    <h2>Смотрите на пары</h2>
+    <ul class="inside">
+      <li><b>Упало одно слово, выросло другое</b> — скорее всего, это одна привычка. У меня «по факту» сменилось на «короче».</li>
+      <li><b>Первое слово фразы</b> показывает, как вы заходите в мысль. У меня каждая седьмая надиктовка начиналась с «так».</li>
+      <li><b>Темы по месяцам</b> — слова, которыми месяц отличается от остальных. Дневник получается сам, его нужно только посчитать.</li>
+      <li><b>Месяц меньше 1000 слов</b> не сравнивайте, там одно длинное сообщение двигает всю таблицу.</li>
+    </ul>
+    <p class="lead" style="margin-top:14px">Запрещать слово бесполезно, оно сменится другим. Паразит держит паузу, пока мозг ищет следующую мысль. Поэтому я тренирую паузу: чувствую, что сейчас скажу «ну», и молчу секунду.</p>
+  </section>
+
+  <div class="tg">
+    <p>Я дизайнер, который каждый день работает с нейросетями. Через месяц посчитаю себя ещё раз и расскажу, что вышло.</p>
+    <a class="tg-btn" href="https://t.me/Pavel_Yunusov_blog" target="_blank" rel="noopener">Заходите в Telegram →</a>
+  </div>
+
+  <footer>Павел Юнусов · @Pavel_Yunusov_blog</footer>
+</div>
+
+<script>
+  document.querySelectorAll(".copy[data-target]").forEach(function (btn) {
+    btn.addEventListener("click", async function () {
+      var text = document.querySelector(btn.dataset.target).textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (err) {}
+        document.body.removeChild(ta);
+      }
+      var original = btn.textContent;
+      btn.textContent = "Скопировано ✓";
+      btn.classList.add("ok");
+      setTimeout(function () {
+        btn.textContent = original;
+        btn.classList.remove("ok");
+      }, 2000);
+    });
+  });
+</script>
